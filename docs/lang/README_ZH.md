@@ -106,30 +106,31 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 | 项目 | 说明 |
 |------|------|
-| 插件级配置项 | 无 —— 开箱即用，无需任何配置 |
 | 启停补丁文件 | `~/.dsh/cordis.patch.yml`（全局层，DSH 实时热加载） |
 | 备注覆盖文件 | `~/.dsh/plugin-manager/catalog.json`（首次保存时自动创建） |
+| 社区目录源 | 可选 `~/.dsh/plugin-manager/catalog-sources.json`；本版仅支持 HTTPS 或本地 JSON，需手工维护 |
 | 环境变量 | 无自有环境变量；文件位置遵循 DSH 的 `DSH_HOME` 约定 |
-| 默认值 | 未收录插件：内置目录 → 英文短名 → 兜底文案 |
+| 默认值 | 用户备注 → 后声明的目录源逐字段覆盖先声明的目录源 → 内置目录 → 英文短名 → 兜底文案 |
 | 敏感项 | 无 —— 不读取、不存储任何密钥/token/凭据 |
 
 ## 权限与数据
 
 | 范围 | 涉及内容 |
 |------|----------|
-| 读取文件 | `cordis.patch.yml`、`plugin-manager/catalog.json`、进程内插件清单，以及 profile 的 `package.json`（备份） |
+| 读取文件 | `cordis.patch.yml`、`plugin-manager/catalog.json`、可选的 `plugin-manager/catalog-sources.json` 及其引用的本地 JSON 源、进程内插件清单，以及 profile 的 `package.json`（备份） |
 | 写入文件 | 仅 DSH 目录内的 `~/.dsh/cordis.patch.yml`（启停行）、`~/.dsh/plugin-manager/catalog.json`（备注）与 profile 的 `package.json`（恢复） |
-| 网络 | 无外网访问；浏览器半仅与本地 DSH 的 `/api` RPC 端点通信 |
+| 网络 | 浏览器半仅与本地 DSH 的 `/api` RPC 端点通信；若你配置了 HTTPS 目录源，主机半每次 DSH 启动会获取一次该 JSON |
 | 凭据 | 从不读取 |
 | 用户数据 | 从不读取（不接触会话、消息、提示词） |
 
-**安全模型**：本插件**不自带任何鉴权**——启停、备注编辑、备份导入等写操作的可访问性，完全由 DSH web 应用的信任栅栏决定。默认配置下 web server 只监听回环地址、仅本机会话能调用 RPC 端点，这是本插件赖以成立的前提。如果你把 DSH web server 配置为监听非回环地址（`host`/`port` 启动参数），**任何能触达该端口的人都可以启停插件、改写你的 `cordis.patch.yml` 与 profile 依赖**——请勿在不受信网络中暴露 web server。另请注意：标签页页脚会展示两个本地文件路径（补丁与覆盖文件，来自 `list` 快照），局域网可见的会话可借此得知这些路径。
+**安全模型**：本插件**不自带任何鉴权**——启停、备注编辑、备份导入等写操作的可访问性，完全由 DSH web 应用的信任栅栏决定。默认配置下 web server 只监听回环地址、仅本机会话能调用 RPC 端点，这是本插件赖以成立的前提。如果你把 DSH web server 配置为监听非回环地址（`host`/`port` 启动参数），**任何能触达该端口的人都可以启停插件、改写你的 `cordis.patch.yml` 与 profile 依赖**——请勿在不受信网络中暴露 web server。另请注意：标签页页脚会展示本地文件路径（补丁、覆盖文件和可选目录源配置，来自 `list` 快照），局域网可见的会话可借此得知这些路径。
 
 ## 功能
 
 | 功能 | 说明 |
 |------|------|
 | 📚 双语目录 | 195 条内置条目（中英名称/说明/分类），英文界面优先英文、缺失回退英文短名 + 英文兜底说明；未收录自动兜底、可自定义 |
+| 🌐 社区目录源 | 可选本地/HTTPS JSON 目录源；无效源只产生警告并被跳过，内置目录和本地备注继续可用 |
 | 🔘 一键启停 | 开关写入 `~/.dsh/cordis.patch.yml`（全局层），DSH 的 HMR 观察者约 1 秒内实时重应用；启用时写显式 `disabled: false` 可压过低层停用 |
 | ✏️ 界面内备注 | 卡片上的「编辑备注」直接改中文名/说明（保存到 `~/.dsh/plugin-manager/catalog.json`），支持一键恢复默认 |
 | 🛡️ 防呆保护 | 引导/传输/设置外壳等系统行不可停用；!!js 表达式控制的行标注「表达式控制」；检测到官方插件管理器仍被加载（未按预期接管）时显示兼容性警告；覆盖文件损坏时给出提示与一键「改名保存」自救 |
@@ -159,6 +160,42 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 覆盖优先级：覆盖文件 > 内置目录 > 英文短名。
 
+## 社区目录源
+
+可选源保存在 `~/.dsh/plugin-manager/catalog-sources.json`。目录源只提供显示元数据，不安装代码、不启用插件，也没有任何可执行入口。多个源按字段合并，后声明的源覆盖先声明的源；用户备注始终高于所有目录源。
+
+```json
+{
+  "version": 1,
+  "sources": [
+    { "id": "perrylink", "url": "https://raw.githubusercontent.com/PerryLink/dsh-catalog/main/data/packages.json" },
+    { "id": "local", "path": "my-catalog.json" }
+  ]
+}
+```
+
+标准化源使用下面的 v1 格式；某个语言的字段允许缺省：
+
+```json
+{
+  "format": "dsh-plugin-manager-catalog-source",
+  "version": 1,
+  "entries": [
+    {
+      "key": "dsh-auto-review",
+      "aliases": ["dsh-auto-review-legacy"],
+      "name": { "zh": "自动审查", "en": "Auto review" },
+      "description": { "zh": "一件事", "en": "One thing" },
+      "category": "agent"
+    }
+  ]
+}
+```
+
+`category` 必须是内置的功能分类（`core` / `llm` / `session` / `agent` / `tool` / `skill` / `ui` / `web` / `sandbox` / `storage` / `other`）之一，非法值会退到 `other`。PerryLink 现有的顶层数组按旧格式兼容：`displayName` 视作英文名，`locale: "zh"` 会让 `summary` 进入中文说明，`summaryZh` 用来补充中文说明，首个旧分类会被映射到最相近的内置功能分类。
+
+损坏或超大的源会被跳过，并在界面上显示警告；本地路径相对于 `catalog-sources.json` 解析。v1 只允许 HTTPS 远程源；源在 DSH 启动后加载一次，修改源配置需要重启 DSH。
+
 ## 故障排查
 
 | 症状 | 处理 |
@@ -179,6 +216,7 @@ src/
   index.ts             主机半：PluginManagerGateway（list / setEnabled / setOverride / removeOverride）
   patch-file.ts        补丁文件手术式编辑（纯函数）
   catalog.ts           内置目录 + 系统保护集
+  catalog-source.ts    社区目录源 schema、旧格式适配与加载助手
   types.ts             两侧共享的纯数据类型
   typert-host.ts       严格端点注册工件（./typert）
   client/
@@ -195,7 +233,7 @@ tests/                 冒烟/端到端测试
 
 ```bash
 pnpm build                      # tsc + tsdown
-pnpm test                       # 补丁/备份冒烟 + 端点声明/网关/主机端到端
+pnpm test                       # 补丁/目录源/备份冒烟 + 端点声明/网关/主机端到端
 node tests/patch-file.smoke.mjs # 补丁编辑器 9 项冒烟测试
 node tests/host-gateway.e2e.mjs # 主机网关端到端（含覆盖文件落盘校验）
 node tests/claims.e2e.mjs       # 端点声明验证（普通与 tsx 源码启动模式均适用）
@@ -213,7 +251,7 @@ node tests/claims.e2e.mjs       # 端点声明验证（普通与 tsx 源码启�
 
 **许可证**：MIT —— 见 [LICENSE](../../LICENSE)。基于 DeepSeek Harness 公开插件机制开发，与 DeepSeek 官方无隶属关系。
 
-**安全**：本插件不读取任何凭据、不访问外网。发现安全问题请使用 GitHub 仓库 [Security 标签页](../../security) 的 **Report a vulnerability** 私下报告，不要公开发布漏洞细节。
+**安全**：本插件不读取任何凭据，也不会把用户数据发送到机器之外；只有在用户主动配置 HTTPS 目录源时，才会发起一次目录元数据获取。发现安全问题请使用 GitHub 仓库 [Security 标签页](../../security) 的 **Report a vulnerability** 私下报告，不要公开发布漏洞细节。
 
 ---
 

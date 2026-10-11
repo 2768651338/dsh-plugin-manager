@@ -572,6 +572,13 @@ export function PluginManagerTab({ list, setEnabled, setOverride, removeOverride
               {repairError !== null ? <p className={css.bannerText} data-kind="error">{repairError}</p> : null}
             </div>
           ) : null}
+          {state.snapshot.sourcesWarning !== undefined ? (
+            <div className={css.banner} role="status">
+              <p className={css.bannerText}>
+                {format(t('sourcesWarningBanner'), { reason: state.snapshot.sourcesWarning })}
+              </p>
+            </div>
+          ) : null}
           <div className={css.toolbar}>
             <label className={css.search}>
               <SearchIcon />
@@ -943,8 +950,17 @@ export function PluginManagerTab({ list, setEnabled, setOverride, removeOverride
                 <dt>{t('overridesFile')}</dt>
                 <dd><code>{state.snapshot.overridesFile}</code></dd>
               </div>
+              {state.snapshot.sourcesFile !== undefined ? (
+                <div>
+                  <dt>{t('sourcesFile')}</dt>
+                  <dd><code>{state.snapshot.sourcesFile}</code></dd>
+                </div>
+              ) : null}
             </dl>
             <p className={css.hint}>{t('overridesHint')}</p>
+            {state.snapshot.sourcesFile !== undefined ? (
+              <p className={css.hint}>{t('sourcesHint')}</p>
+            ) : null}
             <p className={css.hint}>{t('securityHint')}</p>
             <p className={css.hint}>{t('reloadNote')}</p>
           </div>

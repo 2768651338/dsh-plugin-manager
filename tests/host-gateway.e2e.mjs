@@ -1,6 +1,6 @@
 // 主机网关端到端测试：用真实 Loader 装载插件，直接调用 list/setEnabled。
 // 使用临时 DSH_HOME，不触碰真实配置。
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -17,6 +17,25 @@ writeFileSync(configPath, [
   '',
 ].join('\n'))
 
+// 社区目录源真实链路：normalized v1 + 相对路径，key 提前指向稍后创建的 probe 行。
+const probePath = join(tempHome, 'noop.mjs')
+const probeKey = pathToFileURL(probePath).href
+mkdirSync(join(tempHome, 'plugin-manager'), { recursive: true })
+writeFileSync(join(tempHome, 'community-catalog.json'), JSON.stringify({
+  format: 'dsh-plugin-manager-catalog-source',
+  version: 1,
+  entries: [{
+    key: probeKey,
+    name: { zh: '社区探针', en: 'Community probe' },
+    description: { zh: '来自社区目录', en: 'From a community catalog' },
+    category: 'tool',
+  }],
+}, null, 2) + '\n')
+writeFileSync(join(tempHome, 'plugin-manager', 'catalog-sources.json'), JSON.stringify({
+  version: 1,
+  sources: [{ id: 'fixture', path: '../community-catalog.json' }],
+}, null, 2) + '\n')
+
 try {
   // 用 app-boot 的 boot（Loader + include 树）
   const ctx = await boot('dsh-pm-test', configPath)
@@ -26,8 +45,10 @@ try {
   console.log('all loader entries:', JSON.stringify([...ctx.loader.entries()].map(e => ({ id: e.id, name: e.options.name, group: !!e.options.group }))))
 
   // 1) list：应包含插件自身一行
-  const snapshot = service.list()
+  const snapshot = await service.list()
   assert.strictEqual(snapshot.patchFile, join(tempHome, 'cordis.patch.yml'))
+  assert.strictEqual(snapshot.sourcesFile, join(tempHome, 'plugin-manager', 'catalog-sources.json'))
+  assert.strictEqual(snapshot.sourcesWarning, undefined, 'clean catalog source has no warning')
   assert.strictEqual(snapshot.overridesWarning, undefined, 'clean home has no overrides warning')
   assert.strictEqual(snapshot.compatibilityWarning, undefined, 'clean loader has no compat warning')
   const selfRow = snapshot.entries.find(e => e.entryId === 'include:plugin-manager')
@@ -95,18 +116,35 @@ try {
   console.log('P2-8 server-side length caps pass')
 
   // 6) 快照里 probe-row 的目录信息（未知模块 → 兜底）
-  const snapshot2 = service.list()
+  const snapshot2 = await service.list()
   const probe = snapshot2.entries.find(e => e.entryId === 'probe-row')
   assert.ok(probe)
-  assert.ok(probe.description.includes('暂无内置说明'))
+  assert.strictEqual(probe.displayName, '社区探针', 'community source name overrides built-in fallback')
+  assert.strictEqual(probe.displayNameEn, 'Community probe', 'community source EN name is present')
+  assert.strictEqual(probe.description, '来自社区目录', 'community source zh description is present')
+  assert.strictEqual(probe.descriptionEn, 'From a community catalog', 'community source EN description is present')
+  assert.strictEqual(probe.category, 'tool', 'community source category is applied')
   console.log('probe row display:', probe.displayName, '/', probe.description)
 
-  // 6b) P2-5：file: 模块短名取 basename 去扩展名 + local 标记
+  // 用户备注仍高于社区目录；移除备注后目录源继续兜底。
+  const userOverride = await service.setOverride(probeKey, '用户优先', '用户说明')
+  assert.strictEqual(userOverride.accepted, true, 'community-source key can accept a user note')
+  const userProbe = (await service.list()).entries.find(e => e.entryId === 'probe-row')
+  assert.ok(userProbe)
+  assert.strictEqual(userProbe.displayName, '用户优先', 'user notes outrank community source')
+  assert.strictEqual(userProbe.description, '用户说明', 'user notes outrank community source description')
+  assert.strictEqual(userProbe.hasOverride, true, 'override flag remains user-data-only')
+  await service.removeOverride(probeKey)
+  const restoredProbe = (await service.list()).entries.find(e => e.entryId === 'probe-row')
+  assert.ok(restoredProbe)
+  assert.strictEqual(restoredProbe.displayName, '社区探针', 'community source remains after override removal')
+
+  // 6b) P2-5：file: 模块仍标记 local；显示名不再退回完整 URL
   assert.strictEqual(probe.local, true, 'file: module flagged local')
-  assert.strictEqual(probe.displayName, 'noop', 'file: display name is basename w/o ext, not the raw URL')
-  assert.strictEqual(probe.displayNameEn, 'noop', 'file: EN display name matches short name')
-  // 6c) P2-9：英文兜底说明（未知模块不显示中文说明）；P2-7：分类标签随快照下发
-  assert.strictEqual(probe.descriptionEn, 'No built-in description yet. Add a custom note in the override file.')
+  assert.notStrictEqual(probe.displayName, 'noop', 'source name does not leak the raw file URL')
+  assert.notStrictEqual(probe.displayNameEn, 'noop', 'source EN name does not leak the raw file URL')
+  // 6c) P2-7：分类标签随快照下发；P2-9 由社区源提供双语说明来验证
+  assert.strictEqual(probe.descriptionEn, 'From a community catalog', 'EN UI never falls back to Chinese source content')
   assert.deepStrictEqual(snapshot2.categoryLabels.core, { zh: '核心服务', en: 'Core services' })
   const catalogRow = snapshot2.entries.find(e => e.moduleName === '@deepseek-ai/dsh-client-ui-conversation')
   if (catalogRow) {
@@ -185,12 +223,12 @@ try {
 
   // 10) P1-2：catalog.json 损坏 → list 携带 overridesWarning；quarantineOverrides 改名保存后恢复
   writeFileSync(join(tempHome, 'plugin-manager', 'catalog.json'), '{"@x/mod": ', 'utf8')
-  const brokenList = service.list()
+  const brokenList = await service.list()
   assert.ok(typeof brokenList.overridesWarning === 'string' && brokenList.overridesWarning.length > 0, 'overridesWarning present on broken catalog.json')
   const repaired = await service.quarantineOverrides()
   assert.strictEqual(repaired.accepted, true, 'quarantine accepted: ' + JSON.stringify(repaired))
   assert.ok(repaired.movedTo !== undefined && existsSync(repaired.movedTo), 'broken file renamed aside, content kept')
-  assert.strictEqual(service.list().overridesWarning, undefined, 'warning cleared after quarantine')
+  assert.strictEqual((await service.list()).overridesWarning, undefined, 'warning cleared after quarantine')
   console.log('P1-2 overrides warning + quarantine pass')
 
   // 11) P1-3：previewBackup 只读预览；确认导入与预览逐项一致
@@ -242,7 +280,7 @@ try {
   const originManifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   originManifest.dependencies[pathToFileURL(join(tempHome, 'noop.mjs')).href] = 'file:./noop.mjs'
   writeFileSync(manifestPath, JSON.stringify(originManifest, null, 2) + '\n', 'utf8')
-  const originSnapshot = service.list()
+  const originSnapshot = await service.list()
   const probeOrigin = originSnapshot.entries.find(e => e.entryId === 'probe-row')
   assert.ok(probeOrigin, 'probe row still present')
   assert.strictEqual(probeOrigin.declared, true, 'profile-declared module flagged as user-installed')

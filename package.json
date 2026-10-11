@@ -54,7 +54,7 @@
     "build": "tsc -p tsconfig.json && tsdown --config ./tsdown.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node tests/patch-file.smoke.mjs && node tests/patch-yaml.smoke.mjs && node tests/fs-safe.smoke.mjs && node tests/client-util.smoke.mjs && node tests/origin.smoke.mjs && node tests/backup.smoke.mjs && node tests/claims.e2e.mjs && node tests/gateway-path.e2e.mjs && node tests/host-gateway.e2e.mjs"
+    "test": "node tests/patch-file.smoke.mjs && node tests/patch-yaml.smoke.mjs && node tests/fs-safe.smoke.mjs && node tests/client-util.smoke.mjs && node tests/origin.smoke.mjs && node tests/catalog-source.smoke.mjs && node tests/backup.smoke.mjs && node tests/claims.e2e.mjs && node tests/gateway-path.e2e.mjs && node tests/host-gateway.e2e.mjs"
   },
   "files": [
     "lib/index.js",

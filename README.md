@@ -116,30 +116,31 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 | Item | Details |
 |------|---------|
-| Plugin-level options | None — the plugin needs no configuration; install-and-use |
 | Toggle file | `~/.dsh/cordis.patch.yml` (global layer, hot-reloaded by DSH) |
 | Notes override file | `~/.dsh/plugin-manager/catalog.json` (auto-created on first save) |
+| Community catalog sources | Optional `~/.dsh/plugin-manager/catalog-sources.json`; HTTPS or local JSON only, manually maintained in this release |
 | Environment variables | None of its own; follows DSH's `DSH_HOME` resolution for the files above |
-| Defaults | Unlisted plugins fall back to built-in catalog → English short name → fallback text |
+| Defaults | User override → later community sources override earlier ones → built-in catalog → English short name → fallback text |
 | Sensitive items | None — no keys, tokens, or credentials are read or stored |
 
 ## Permissions & Data
 
 | Scope | What it touches |
 |-------|-----------------|
-| Files (read) | `cordis.patch.yml`, `plugin-manager/catalog.json`, the in-process loader plugin list, and the profile `package.json` (backup) |
+| Files (read) | `cordis.patch.yml`, `plugin-manager/catalog.json`, optional `plugin-manager/catalog-sources.json` plus local source JSON files it names, the in-process loader plugin list, and the profile `package.json` (backup) |
 | Files (write) | `~/.dsh/cordis.patch.yml` (toggle rows), `~/.dsh/plugin-manager/catalog.json` (notes), and the profile `package.json` (restore) — inside the DSH home only |
-| Network | None. The browser half talks only to your local DSH `/api` RPC endpoint |
+| Network | The browser half talks only to your local DSH `/api` RPC endpoint. If you configure an HTTPS catalog source, the host half fetches that JSON once per launch |
 | Credentials | Never read |
 | User data | Never read (no access to sessions, messages, or prompts) |
 
-**Security model.** This plugin ships **no authentication of its own** — who can reach its write operations (toggles, notes edits, backup import) is decided entirely by DSH's web-app trust barrier. Under the default configuration the web server listens on the loopback interface and only local sessions can call the RPC endpoints; that is the assumption this plugin is built on. If you configure the DSH web server to listen on a non-loopback address (the `host`/`port` launch options), **anyone who can reach that port can toggle plugins, rewrite your `cordis.patch.yml`, and change profile dependencies** — do not expose the web server to untrusted networks. Also note the tab footer displays two local file paths (the patch and override files) as returned by the `list` snapshot, so LAN-visible sessions can learn those paths.
+**Security model.** This plugin ships **no authentication of its own** — who can reach its write operations (toggles, notes edits, backup import) is decided entirely by DSH's web-app trust barrier. Under the default configuration the web server listens on the loopback interface and only local sessions can call the RPC endpoints; that is the assumption this plugin is built on. If you configure the DSH web server to listen on a non-loopback address (the `host`/`port` launch options), **anyone who can reach that port can toggle plugins, rewrite your `cordis.patch.yml`, and change profile dependencies** — do not expose the web server to untrusted networks. Also note the tab footer displays local file paths (the patch, override, and optional source-config files) as returned by the `list` snapshot, so LAN-visible sessions can learn those paths.
 
 ## Features
 
 | Feature | Description |
 |---------|-------------|
 | 📚 Bilingual catalog | 190+ built-in entries (name / description / category) in Chinese and English — the English UI shows English names/descriptions, falling back to the module short name + an English note instead of Chinese. Unlisted modules fall back automatically; every entry is customizable |
+| 🌐 Community sources | Optional local/HTTPS JSON catalog sources; invalid sources produce a warning and are skipped, while the built-in catalog and notes keep working |
 | 🔘 One-click toggle | Writes `~/.dsh/cordis.patch.yml` (global layer); DSH's HMR watcher re-applies within ~1 second; enabling writes an explicit `disabled: false` that overrides lower layers |
 | ✏️ In-UI notes | "Edit notes" on each card edits the Chinese name/description (`~/.dsh/plugin-manager/catalog.json`), with one-click restore-to-default |
 | 🛡️ Safety guards | Bootstrap/transport/settings-shell rows locked as "System"; `!!js`-expression rows labeled "Expression-controlled"; a warning banner appears if the official plugin manager is still loaded alongside (takeover did not happen); a broken override file is reported with a one-click rename-aside rescue |
@@ -169,6 +170,54 @@ Click **Edit notes** on any card. Saving with both fields empty removes that plu
 
 Precedence: override file > built-in catalog > English short name.
 
+## Community Catalog Sources
+
+Optional sources live in `~/.dsh/plugin-manager/catalog-sources.json`. A source
+is display metadata only: it does not install code, enable plugins, or make
+anything executable. Later sources win field by field; user notes still win
+over every source.
+
+```json
+{
+  "version": 1,
+  "sources": [
+    { "id": "perrylink", "url": "https://raw.githubusercontent.com/PerryLink/dsh-catalog/main/data/packages.json" },
+    { "id": "local", "path": "my-catalog.json" }
+  ]
+}
+```
+
+Normalized sources use the v1 format below; partial language fields are valid:
+
+```json
+{
+  "format": "dsh-plugin-manager-catalog-source",
+  "version": 1,
+  "entries": [
+    {
+      "key": "dsh-auto-review",
+      "aliases": ["dsh-auto-review-legacy"],
+      "name": { "zh": "自动审查", "en": "Auto review" },
+      "description": { "zh": "一件事", "en": "One thing" },
+      "category": "agent"
+    }
+  ]
+}
+```
+
+`category` must be one of the built-in functional categories (`core`, `llm`,
+`session`, `agent`, `tool`, `skill`, `ui`, `web`, `sandbox`, `storage`,
+`other`); invalid values fall back to `other`. The existing PerryLink
+top-level array is accepted as a legacy format: `displayName` is the English
+name, `locale: "zh"` maps `summary` to the Chinese description, `summaryZh`
+supplies Chinese text for English summaries, and the first legacy category is
+mapped to the nearest built-in functional category.
+
+Broken or too-large source files are skipped with a warning banner; local paths
+are resolved relative to `catalog-sources.json`. HTTPS is the only allowed
+remote protocol in v1, sources are cached once per DSH launch, and editing the
+source list requires restarting DSH.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -189,6 +238,7 @@ src/
   index.ts              host half: PluginManagerGateway (list / setEnabled / setOverride / removeOverride)
   patch-file.ts         surgical patch-file editor (pure functions)
   catalog.ts            built-in catalog + system-protection set
+  catalog-source.ts     community source schema, legacy adapter, and loading helpers
   types.ts              shared plain data types
   typert-host.ts        strict endpoint registration artifact (./typert)
   client/
@@ -207,7 +257,7 @@ tests/                  smoke / end-to-end tests
 pnpm build                      # tsc + tsdown
 pnpm lint                       # eslint (flat config, lenient rules)
 pnpm typecheck                  # tsc --noEmit
-pnpm test                       # patch-file / patch-yaml / fs-safe / client-util / backup smokes + claims/gateway/host e2e
+pnpm test                       # patch-file / patch-yaml / fs-safe / client-util / origin / catalog-source / backup smokes + claims/gateway/host e2e
 node tests/patch-file.smoke.mjs # patch editor smoke tests
 node tests/client-util.smoke.mjs# browser-half pure-function smoke tests
 node tests/host-gateway.e2e.mjs # host gateway end-to-end (incl. override-file contents)
@@ -235,7 +285,7 @@ CI (GitHub Actions) runs `lint` + `typecheck` + `build` + `test` on node 22/24 f
 
 **License**: MIT — see [LICENSE](LICENSE). Built on DeepSeek Harness's public plugin mechanism, not affiliated with DeepSeek.
 
-**Security**: this plugin reads no credentials and sends nothing over the network. To report a security issue privately, use GitHub's **Report a vulnerability** on the [Security tab](../../security) — do not open a public issue with exploit details.
+**Security**: this plugin reads no credentials and sends no user data off the machine; only a user-configured HTTPS catalog source triggers an external metadata fetch. To report a security issue privately, use GitHub's **Report a vulnerability** on the [Security tab](../../security) — do not open a public issue with exploit details.
 
 ---
 

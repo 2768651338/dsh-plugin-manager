@@ -45,6 +45,7 @@ export const entry$schema = z.object({
 export const snapshot$schema = z.object({
   'patchFile': z.string(),
   'overridesFile': z.string(),
+  'sourcesFile': z.string().optional(),
   'entryCount': z.number(),
   'enabledCount': z.number(),
   'entries': z.array(entry$schema).readonly(),
@@ -53,6 +54,7 @@ export const snapshot$schema = z.object({
     'en': z.string(),
   })),
   'overridesWarning': z.string().optional(),
+  'sourcesWarning': z.string().optional(),
   'compatibilityWarning': z.string().optional(),
 })
 

@@ -2,6 +2,36 @@
 
 All notable changes to dsh-plugin-manager are documented here.
 
+## [Unreleased]
+
+Community catalog sources from [issue #4](https://github.com/2768651338/dsh-plugin-manager/issues/4).
+
+- **Optional JSON catalog sources.** Users can point the host half at one or
+  more local or HTTPS JSON files through
+  `~/.dsh/plugin-manager/catalog-sources.json`. Sources are display metadata
+  only; valid source fields win over the built-in catalog, later sources win
+  field by field over earlier sources, and user notes continue to win over
+  everything.
+- **A source contract that does not leak third-party taxonomy.** Normalized
+  sources carry a `key`, optional `aliases`, localized `name`/`description`
+  objects, and one built-in functional `category`. Unknown categories fall back
+  to `other`; domain labels from the legacy PerryLink catalog are preserved in
+  that same coarse mapping without becoming dynamic filter keys.
+- **PerryLink legacy adapter.** The existing top-level `packages.json` array
+  remains usable: `displayName` maps to English, `locale: "zh"` maps `summary`
+  to Chinese, `summaryZh` supplies Chinese for English summaries, and the first
+  `categories[0]` is projected to the nearest built-in functional category.
+- **Fail closed on display data, fail open on the list.** Duplicate or invalid
+  keys, malformed aliases, oversized descriptions, corrupt JSON, HTTP failures,
+  or files over 2MB skip that source and surface a warning; the plugin list,
+  built-in catalog, override notes, and toggles remain usable. Remote sources
+  use HTTPS only, a 10-second timeout, a 2MB document cap, and one cached load
+  per DSH launch.
+- The snapshot carries `sourcesFile` plus optional `sourcesWarning`, and the
+  tab shows a warning banner when any configured source is skipped.
+- New `tests/catalog-source.smoke.mjs` covers config shape, normalized
+  entries/aliases, legacy locale mapping, and later-source precedence.
+
 ## [0.8.0] — 2026-10-09
 
 Origin filtering and source badges from [issue #1](https://github.com/2768651338/dsh-plugin-manager/issues/1).

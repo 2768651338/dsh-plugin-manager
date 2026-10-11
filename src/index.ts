@@ -39,6 +39,12 @@ import {
   validateBackupDocument,
 } from './backup.ts'
 import { isDeclaredDependency, isOfficialModule } from './origin.ts'
+import {
+  loadCatalogSources,
+  parseCatalogSourceConfig,
+  type CatalogSourceResult,
+  type CatalogSourceSpec,
+} from './catalog-source.ts'
 import type {
   BackupExportResult,
   BackupImportResult,
@@ -74,6 +80,11 @@ function globalPatchPath(): string {
 /** 目录覆盖文件路径。 */
 function overridesPath(): string {
   return join(dshHome(), 'plugin-manager', 'catalog.json')
+}
+
+/** 社区目录源配置文件路径。 */
+function catalogSourcesPath(): string {
+  return join(dshHome(), 'plugin-manager', 'catalog-sources.json')
 }
 
 /** 是否为 file: 方式本地加载的模块（评估 P2-5）。 */
@@ -231,6 +242,9 @@ export class PluginManagerGateway extends TypertRemoteService {
    * 静默丢更新。同一文件的所有写入方必须排同一条队。
    */
   private writeQueue: Promise<void> = Promise.resolve()
+
+  /** 目录源在第一次 list() 时加载并缓存；本版不做热刷新，避免远程源反复请求。 */
+  private sourceCache: Promise<CatalogSourceResult> | null = null
 
   constructor(ctx: Context) {
     super(ctx, 'pluginManager')
@@ -433,7 +447,8 @@ export class PluginManagerGateway extends TypertRemoteService {
 
   /** 当前 Loader 行快照 + 目录信息。 */
   @Remote('list')
-  list(): PluginManagerSnapshot {
+  async list(): Promise<PluginManagerSnapshot> {
+    const sources = await this.catalogSources()
     const { overrides, warning } = readOverrides()
     const declaredDeps = this.profileDependencies()
     const entries: PluginManagerEntry[] = []
@@ -445,6 +460,7 @@ export class PluginManagerGateway extends TypertRemoteService {
       if (enabled) enabledCount += 1
       const catalog = CATALOG[moduleName]
       const override = overrides[moduleName]
+      const sourceEntry = sources.entries[moduleName]
       const system = SYSTEM_MODULES.has(moduleName) || SYSTEM_ROW_IDS.has(entry.id)
       const raw = entry.options.disabled
       const expressionManaged = typeof raw !== 'boolean' && raw !== null && raw !== undefined
@@ -459,11 +475,11 @@ export class PluginManagerGateway extends TypertRemoteService {
         moduleName,
         enabled,
         fiberPhase,
-        displayName: override?.name ?? catalog?.name ?? shortName,
-        description: override?.desc ?? catalog?.desc ?? FALLBACK_DESC,
-        displayNameEn: override?.name ?? catalog?.nameEn ?? shortName,
-        descriptionEn: override?.desc ?? catalog?.descEn ?? FALLBACK_DESC_EN,
-        category: catalog?.category ?? OTHER_CATEGORY,
+        displayName: override?.name ?? sourceEntry?.name ?? catalog?.name ?? shortName,
+        description: override?.desc ?? sourceEntry?.desc ?? catalog?.desc ?? FALLBACK_DESC,
+        displayNameEn: override?.name ?? sourceEntry?.nameEn ?? catalog?.nameEn ?? shortName,
+        descriptionEn: override?.desc ?? sourceEntry?.descEn ?? catalog?.descEn ?? FALLBACK_DESC_EN,
+        category: sourceEntry?.category ?? catalog?.category ?? OTHER_CATEGORY,
         system,
         toggleable: !system && !expressionManaged,
         toggleBlockReason: system ? 'system' : expressionManaged ? 'expression' : null,
@@ -477,13 +493,54 @@ export class PluginManagerGateway extends TypertRemoteService {
     return {
       patchFile: globalPatchPath(),
       overridesFile: overridesPath(),
+      sourcesFile: catalogSourcesPath(),
       entryCount: entries.length,
       enabledCount,
       entries,
       categoryLabels: CATEGORY_LABELS,
       ...(warning === undefined ? {} : { overridesWarning: warning }),
+      ...(sources.warnings.length > 0 ? { sourcesWarning: sources.warnings.join('；') } : {}),
       ...(compatibility === undefined ? {} : { compatibilityWarning: compatibility }),
     }
+  }
+
+  /** 加载并缓存社区目录源；配置或源损坏只降级为警告。 */
+  private catalogSources(): Promise<CatalogSourceResult> {
+    if (this.sourceCache !== null) return this.sourceCache
+    const loaded = this.loadCatalogSources()
+    this.sourceCache = loaded.catch(error => ({
+      entries: {},
+      warnings: [error instanceof Error ? error.message : String(error)],
+    }))
+    return this.sourceCache
+  }
+
+  private async loadCatalogSources(): Promise<CatalogSourceResult> {
+    let raw: string
+    try {
+      raw = readFileSync(catalogSourcesPath(), 'utf8')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return { entries: {}, warnings: [] }
+      }
+      return { entries: {}, warnings: [error instanceof Error ? error.message : String(error)] }
+    }
+
+    const config = parseCatalogSourceConfig(raw)
+    if (config.warning !== undefined) {
+      return { entries: {}, warnings: [config.warning] }
+    }
+    return loadCatalogSources(config.specs, async (spec: CatalogSourceSpec) => {
+      if (spec.url !== undefined) {
+        const url = new URL(spec.url)
+        if (url.protocol !== 'https:') throw new Error('目录源 URL 只允许 https')
+        const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return await response.text()
+      }
+      const path = resolve(dirname(catalogSourcesPath()), spec.path ?? '')
+      return readFileSync(path, 'utf8')
+    })
   }
 
   /** 启停一个插件：改写全局层补丁文件，由 HMR 观察者热应用。 */

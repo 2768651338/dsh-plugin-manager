@@ -63,6 +63,8 @@ export interface PluginManagerSnapshot {
   readonly patchFile: string
   /** 目录覆盖文件路径（界面展示用）。 */
   readonly overridesFile: string
+  /** 社区目录源配置文件路径；当前版本不存在时不写入该字段。 */
+  readonly sourcesFile?: string
   /** 插件总数。 */
   readonly entryCount: number
   /** 当前启用的插件数。 */
@@ -72,6 +74,8 @@ export interface PluginManagerSnapshot {
   readonly categoryLabels: Readonly<Record<string, CategoryLabel>>
   /** 覆盖文件读取失败的原因摘要（评估 P1-2）；缺省表示读取正常。 */
   readonly overridesWarning?: string
+  /** 社区目录源加载/校验失败摘要；缺省表示没有配置或全部源加载成功。 */
+  readonly sourcesWarning?: string
   /**
    * 兼容性警告代码（评估 P1-5）；缺省表示未检测到异常。
    * 目前唯一取值 'official-plugin-manager-coexists'：官方插件管理器行仍被加载，
