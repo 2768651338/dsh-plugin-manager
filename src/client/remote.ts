@@ -1,7 +1,7 @@
 /**
  * 手写 Typert 远程工件（对齐 @deepseek-ai/dsh-typert-generator 的输出形态）：
  * 主机侧 PluginManagerGateway 用 SRC 标记（Remote 装饰器 + TypertRemoteService），
- * 浏览器侧靠这份贡献把 pluginManager 命名空间挂到 ctx.remote 上。
+ * 浏览器侧靠这份贡献把 dshPluginManager 命名空间挂到 ctx.remote 上。
  * 参数/结果必须携带 strict codec（客户端 $mount 强制要求）；codec 为双形态对象
  * （`schema` 兼容 0.1.x 宿主，`create()` 兼容 0.2.0+ 宿主）。
  * schema 与 strictCodec 统一从 ../schemas.ts 导入（评估 P2-2），本文件只保留
@@ -31,9 +31,9 @@ export const TYPERT_REMOTE = {
   package: PACKAGE,
   descriptors: [
     {
-      id: PACKAGE + '#pluginManager/list',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/list',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'list',
       invocation: { kind: 'direct' },
       parameters: [],
@@ -41,9 +41,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 1, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/setEnabled',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/setEnabled',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'setEnabled',
       invocation: { kind: 'direct' },
       parameters: [
@@ -64,9 +64,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 2, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/setOverride',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/setOverride',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'setOverride',
       invocation: { kind: 'direct' },
       parameters: [
@@ -93,9 +93,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 3, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/removeOverride',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/removeOverride',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'removeOverride',
       invocation: { kind: 'direct' },
       parameters: [
@@ -110,9 +110,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 4, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/exportBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/exportBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'exportBackup',
       invocation: { kind: 'direct' },
       parameters: [],
@@ -120,9 +120,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 5, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/importBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/importBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'importBackup',
       invocation: { kind: 'direct' },
       parameters: [
@@ -143,9 +143,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 6, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/previewBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/previewBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'previewBackup',
       invocation: { kind: 'direct' },
       parameters: [
@@ -160,9 +160,9 @@ export const TYPERT_REMOTE = {
       sourceLocation: { 'file': 'packages/external/dsh-plugin-manager/src/index.ts', 'line': 7, 'column': 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/quarantineOverrides',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/quarantineOverrides',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'quarantineOverrides',
       invocation: { kind: 'direct' },
       parameters: [],
@@ -177,7 +177,7 @@ export default TYPERT_REMOTE
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface TypertRemoteNamespaceMap {
     /** 插件管家：主机插件管理远程服务。 */
-    pluginManager: {
+    dshPluginManager: {
       list(): Promise<RemoteResult<PluginManagerSnapshot>>
       setEnabled(entryId: string, enabled: boolean): Promise<RemoteResult<SetEnabledResult>>
       setOverride(moduleName: string, name: string, desc: string): Promise<RemoteResult<CatalogEditResult>>

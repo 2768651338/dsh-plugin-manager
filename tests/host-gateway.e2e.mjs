@@ -12,7 +12,7 @@ process.env.DSH_HOME = tempHome
 const configPath = join(tempHome, 'cordis.yml')
 const pluginUrl = import.meta.resolve('@txc2768651338/dsh-plugin-manager')
 writeFileSync(configPath, [
-  '- id: plugin-manager',
+  '- id: dsh-plugin-manager',
   `  name: '${pluginUrl}'`,
   '',
 ].join('\n'))
@@ -40,8 +40,8 @@ try {
   // 用 app-boot 的 boot（Loader + include 树）
   const ctx = await boot('dsh-pm-test', configPath)
 
-  const service = ctx.get('pluginManager')
-  assert.ok(service, 'pluginManager service registered')
+  const service = ctx.get('dshPluginManager')
+  assert.ok(service, 'dshPluginManager service registered')
   console.log('all loader entries:', JSON.stringify([...ctx.loader.entries()].map(e => ({ id: e.id, name: e.options.name, group: !!e.options.group }))))
 
   // 1) list：应包含插件自身一行
@@ -50,14 +50,14 @@ try {
   assert.strictEqual(snapshot.sourcesFile, join(tempHome, 'plugin-manager', 'catalog-sources.json'))
   assert.strictEqual(snapshot.sourcesWarning, undefined, 'clean catalog source has no warning')
   assert.strictEqual(snapshot.overridesWarning, undefined, 'clean home has no overrides warning')
-  assert.strictEqual(snapshot.compatibilityWarning, undefined, 'clean loader has no compat warning')
-  const selfRow = snapshot.entries.find(e => e.entryId === 'include:plugin-manager')
+  const selfRow = snapshot.entries.find(e => e.entryId === 'include:dsh-plugin-manager')
   assert.ok(selfRow, 'self row present')
-  // 测试用 file URL 装载，模块名非包名，因此 system 标记不匹配；保护由行 id 兜底。
+  assert.strictEqual(selfRow.system, true, 'namespaced self row is protected even when loaded by file URL')
+  assert.strictEqual(selfRow.toggleable, false, 'UI agrees with the Host toggle guard')
   console.log('self row:', JSON.stringify({ displayName: selfRow.displayName, desc: selfRow.description, category: selfRow.category }))
 
   // 2) setEnabled 保护行（行 id 兜底）→ 拒绝
-  const blocked = await service.setEnabled('include:plugin-manager', false)
+  const blocked = await service.setEnabled('include:dsh-plugin-manager', false)
   assert.strictEqual(blocked.accepted, false)
   assert.strictEqual(blocked.reason, 'system')
   console.log('protected toggle blocked:', JSON.stringify(blocked))
@@ -285,7 +285,7 @@ try {
   assert.ok(probeOrigin, 'probe row still present')
   assert.strictEqual(probeOrigin.declared, true, 'profile-declared module flagged as user-installed')
   assert.strictEqual(probeOrigin.official, false, 'file: module is not official scope')
-  const selfOrigin = originSnapshot.entries.find(e => e.entryId === 'include:plugin-manager')
+  const selfOrigin = originSnapshot.entries.find(e => e.entryId === 'include:dsh-plugin-manager')
   assert.ok(selfOrigin, 'self row still present')
   assert.strictEqual(selfOrigin.declared, false, 'self row not declared in profile deps')
   assert.strictEqual(selfOrigin.official, false, 'file: loaded self row is not official scope')

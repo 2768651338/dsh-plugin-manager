@@ -76,12 +76,6 @@ export interface PluginManagerSnapshot {
   readonly overridesWarning?: string
   /** 社区目录源加载/校验失败摘要；缺省表示没有配置或全部源加载成功。 */
   readonly sourcesWarning?: string
-  /**
-   * 兼容性警告代码（评估 P1-5）；缺省表示未检测到异常。
-   * 目前唯一取值 'official-plugin-manager-coexists'：官方插件管理器行仍被加载，
-   * 与本插件并存（本插件未按预期接管其行）。
-   */
-  readonly compatibilityWarning?: string
 }
 
 /** setEnabled 的业务结果（不抛异常，走返回值）。 */

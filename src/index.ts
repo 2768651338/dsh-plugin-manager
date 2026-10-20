@@ -1,5 +1,5 @@
 /**
- * 插件管家主机半：pluginManager 远程服务（list / setEnabled）。
+ * 插件管家主机半：dshPluginManager 远程服务（list / setEnabled）。
  *
  * - list：把 Cordis Loader 的当前行投影给浏览器，并附上中文目录信息。
  * - setEnabled：手术式改写全局层启停补丁（~/.dsh/cordis.patch.yml）。
@@ -134,12 +134,6 @@ const FIBER_PHASE: Readonly<Record<number, PluginManagerFiberPhase>> = {
   [FIBER_STATE.UNLOADING]: 'unloading',
 }
 
-/** 官方插件管理器模块名（dsh-base 内置，行 id 同为 plugin-manager；评估 P1-5）。 */
-const OFFICIAL_PLUGIN_MANAGER = '@deepseek-ai/dsh-plugin-manager'
-
-/** 兼容性警告代码：官方插件管理器行仍被加载、与本插件并存。 */
-const COMPAT_OFFICIAL_COEXISTS = 'official-plugin-manager-coexists'
-
 /**
  * 读取目录覆盖文件（评估 P1-2）：文件不存在返回空表（正常形态）；
  * 存在但读不出来/损坏时同样返回空表并携带 warning（不阻断列表，由界面横幅提示）。
@@ -230,7 +224,7 @@ function tooLong(field: 'moduleName' | 'name' | 'desc'): CatalogEditResult {
 const OTHER_CATEGORY = 'other' as PluginCategory
 
 /**
- * 插件管家网关：注册为 cordis 服务 pluginManager，由 Typert 网关自动导出
+ * 插件管家网关：注册为 cordis 服务 dshPluginManager，由 Typert 网关自动导出
  * （SRC 模式：参数名/返回值自动 JSON 编解码，方法参数必须保持简单形参名）。
  */
 export class PluginManagerGateway extends TypertRemoteService {
@@ -247,7 +241,7 @@ export class PluginManagerGateway extends TypertRemoteService {
   private sourceCache: Promise<CatalogSourceResult> | null = null
 
   constructor(ctx: Context) {
-    super(ctx, 'pluginManager')
+    super(ctx, 'dshPluginManager')
   }
 
   /** 定位一个非分组行。 */
@@ -437,14 +431,6 @@ export class PluginManagerGateway extends TypertRemoteService {
     return undefined
   }
 
-  /** 检测官方插件管理器行是否仍被加载（评估 P1-5）：并存说明本插件未按预期接管。 */
-  private detectCompatibilityWarning(): string | undefined {
-    for (const entry of this.ctx.loader.entries()) {
-      if (entry.options.name === OFFICIAL_PLUGIN_MANAGER) return COMPAT_OFFICIAL_COEXISTS
-    }
-    return undefined
-  }
-
   /** 当前 Loader 行快照 + 目录信息。 */
   @Remote('list')
   async list(): Promise<PluginManagerSnapshot> {
@@ -461,7 +447,7 @@ export class PluginManagerGateway extends TypertRemoteService {
       const catalog = CATALOG[moduleName]
       const override = overrides[moduleName]
       const sourceEntry = sources.entries[moduleName]
-      const system = SYSTEM_MODULES.has(moduleName) || SYSTEM_ROW_IDS.has(entry.id)
+      const system = SYSTEM_MODULES.has(moduleName) || SYSTEM_ROW_IDS.has(entry.id) || SYSTEM_ROW_IDS.has(this.patchIdOf(entry.id))
       const raw = entry.options.disabled
       const expressionManaged = typeof raw !== 'boolean' && raw !== null && raw !== undefined
       const fiberPhase: PluginManagerFiberPhase = entry.fiber === undefined
@@ -489,7 +475,6 @@ export class PluginManagerGateway extends TypertRemoteService {
         official: isOfficialModule(moduleName),
       })
     }
-    const compatibility = this.detectCompatibilityWarning()
     return {
       patchFile: globalPatchPath(),
       overridesFile: overridesPath(),
@@ -500,7 +485,6 @@ export class PluginManagerGateway extends TypertRemoteService {
       categoryLabels: CATEGORY_LABELS,
       ...(warning === undefined ? {} : { overridesWarning: warning }),
       ...(sources.warnings.length > 0 ? { sourcesWarning: sources.warnings.join('；') } : {}),
-      ...(compatibility === undefined ? {} : { compatibilityWarning: compatibility }),
     }
   }
 

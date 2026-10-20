@@ -55,7 +55,6 @@ export const snapshot$schema = z.object({
   })),
   'overridesWarning': z.string().optional(),
   'sourcesWarning': z.string().optional(),
-  'compatibilityWarning': z.string().optional(),
 })
 
 export const catalogEditResult$schema = z.object({

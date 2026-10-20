@@ -94,7 +94,7 @@ const clientConfig: UserConfig = {
         minify: true,
       })
       const classMap: Record<string, string> = {}
-      for (const [local, exp] of Object.entries(cssExports ?? {})) classMap[local] = exp.name
+      for (const [local, exp] of Object.entries(cssExports ?? {}).sort(([a], [b]) => a.localeCompare(b))) classMap[local] = exp.name
       const cssBody = [
         'const css = ' + JSON.stringify(code.toString()) + ';',
         'const tagId = ' + JSON.stringify(ID + '/' + basename(fileId)) + ';',

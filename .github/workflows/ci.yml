@@ -12,7 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         # tsdown 0.22 要求 node ^22.18 || >=24.11，node 20 跑不了构建。
-        node: [22, 24]
+        include:
+          - { node: 22, dsh: '0.2.1-rc.2' }
+          - { node: 24, dsh: '0.2.1-rc.2' }
+          - { node: 24, dsh: '0.2.0-rc.2' }
+          - { node: 24, dsh: '0.1.5-rc.3' }
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -20,7 +24,12 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - if: matrix.dsh == '0.2.1-rc.2'
+        run: pnpm install --frozen-lockfile
+      - if: matrix.dsh != '0.2.1-rc.2'
+        run: |
+          node scripts/use-dsh-version.mjs ${{ matrix.dsh }}
+          pnpm install --no-frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build

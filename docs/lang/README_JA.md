@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.8.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-10-20 · v0.9.0** — **DSH 0.2.1-rc.2** に対応。クライアント依存をパッケージ名で宣言し、独立した行 `dsh-plugin-manager` と Remote 名前空間 `dshPluginManager` で公式マネージャーを維持します。更新後は DSH を再起動して Ctrl+F5 を押してください。
+>
 > 🆕 **2026-10-01 · v0.7.0** — **DSH 0.2.0** に対応（`0.2.0-rc.2` で検証）しつつ 0.1.x ホストも引き続き動作：デュアルフォームの codec アーティファクトが 0.1.x（zod インスタンス）と 0.2.0（`create()` ファクトリ）の両 typert チェーンに登録され、e2e スイート全件が 0.2.0-rc.2 と 0.1.5-rc.3 の両方で通過。カタログには 0.2.0 の行（`dsh-hmr`、DeepSeek LLM の分割、公式プラグインマネージャーの行）を追加し、peer 範囲を `0.2.0-rc.0`+ に拡大。ホットリロードも 0.2.0 で引き続き機能します（`dsh-hmr` サービスがグローバルパッチファイルを監視）。
 >
 > 🆕 **2026-10-01 · v0.6.0** — **DSH 0.1.5** に対応（`0.1.5-rc.3` パッケージセットで検証）：ホスト/クライアント両面が 0.1.5-rc.3 でビルドされ、e2e スイート全件が通過。テストスイートは自己完結型になり、ローカルの DSH インストールは不要です。`@linxin666/dsh-web-ui-all` とのロケール名前空間の衝突も修正。
@@ -79,9 +81,9 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 
 | 側 | ファイル | 役割 |
 |----|----------|------|
-| ホスト | `lib/index.js` | `pluginManager` cordis サービス（Typert リモート）を登録: `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`。切り替えはパッチファイルの外科的編集 — コメントと `!!js` 式を保持し、書き込み前に再読込して同時編集をマージ |
+| ホスト | `lib/index.js` | `dshPluginManager` cordis サービス（Typert リモート）を登録: `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`。切り替えはパッチファイルの外科的編集 — コメントと `!!js` 式を保持し、書き込み前に再読込して同時編集をマージ |
 | ホスト | `lib/typert.host.js` | `./typert` をエクスポートし、typert-loader が**厳密な呼び出し定義**として登録。重要な修正: tsx ソース起動時、ゲートウェイと外部プラグインが typert-protocol の別コピーを持つことがあり、デコレータマーカーがコピー間で見えない（症状: 全呼び出しが 404）。厳密登録は共有レジストリを経由し、モジュールインスタンスの同一性問題を回避 |
-| ブラウザ | `lib/client.js` | インジェクション不要の `ctx.get()` チャネルで `pluginManager` リモート名前空間をマウント（自己マウントのデッドロックを回避）し、`settings.plugins.tab` スロットにタブを登録 |
+| ブラウザ | `lib/client.js` | インジェクション不要の `ctx.get()` チャネルで `dshPluginManager` リモート名前空間をマウント（自己マウントのデッドロックを回避）し、`settings.plugins.tab` スロットにタブを登録 |
 
 > 実行時依存: `@deepseek-ai/cordis` と `@deepseek-ai/dsh-typert-protocol` は DSH の `profiles/node_modules` フォールバックリンクで解決され、pnpm の追加ダウンロードは不要です。
 
@@ -99,7 +101,7 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 
 ## セキュリティ
 
-本プラグインは**独自の認証を持ちません**。有効/無効の切り替え・メモ・バックアップ復元などの書き込み操作に誰が到達できるかは、DSH ウェブアプリの信頼バリアによって決まります。既定ではウェブサーバーはループバックインターフェースのみで待機します。`host`/`port` 起動オプションでループバック以外のアドレスを待機させると、**そのポートに到達できる誰もがプラグインの切り替えや `cordis.patch.yml`・プロファイル依存の書き換えを行えます** — 信頼できないネットワークにウェブサーバーを公開しないでください。
+本プラグインは DSH ホストのアクセス制御を使用します。DSH 0.2.1 以降では所有者の Peer だけが Remote 接続先を呼び出せます。他の Peer や切断済み Peer は拒否されます。旧ホストではそのバージョンの信頼境界が適用されます。画面にはローカル設定パスが表示されます。
 
 ## プロジェクト構成
 
@@ -128,7 +130,7 @@ node tests/host-gateway.e2e.mjs   # ホストゲートウェイのエンドツ�
 node tests/claims.e2e.mjs         # 通常 node と tsx ソース起動でのエンドポイント主張
 ```
 
-> テストが起動対象とする DSH ホストパッケージ（dsh-app-boot、dsh-typert-\*、dsh-api-gateway など）は devDependencies で DSH `0.2.0-rc.2` 版に固定され、エントリパスはすべて `import.meta.resolve` で解決されます。ビルド・テスト・型チェックにローカルの DSH インストールは不要です。デュアルフォーム codec アーティファクトの回帰検証：固定を一時的に `0.1.5-rc.3` に戻してスイート全件を再実行し、両世代のホストが必ず同時に通過することを確認します。
+> テストが起動対象とする DSH ホストパッケージ（dsh-app-boot、dsh-typert-\*、dsh-api-gateway など）は devDependencies で DSH `0.2.1-rc.2` 版に固定され、エントリパスはすべて `import.meta.resolve` で解決されます。ビルド・テスト・型チェックにローカルの DSH インストールは不要です。デュアルフォーム codec アーティファクトの回帰検証：固定を一時的に `0.1.5-rc.3` に戻してスイート全件を再実行し、両世代のホストが必ず同時に通過することを確認します。
 
 ## 注意事項
 

@@ -1,8 +1,8 @@
 // 用真实 3080 的响应验证客户端 strict schema 能否解析（复现浏览器侧的 parse 失败）。
-const response = await fetch('http://127.0.0.1:3080/api/pluginManager/list', {
+const response = await fetch('http://127.0.0.1:3080/api/dshPluginManager/list', {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
-  body: JSON.stringify({ type: 'client-request', rpcId: 'diag-4', method: 'pluginManager/list', payload: { args: {} } }),
+  body: JSON.stringify({ type: 'client-request', rpcId: 'diag-4', method: 'dshPluginManager/list', payload: { args: {} } }),
 })
 console.log('http status:', response.status)
 const envelope = await response.json()

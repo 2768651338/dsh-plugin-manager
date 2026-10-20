@@ -4,6 +4,31 @@ All notable changes to dsh-plugin-manager are documented here.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-10-20
+
+### DSH 0.2.1 compatibility (2026-10-20)
+
+- Pin the development SDK to **0.2.1-rc.2**, including its matching Cordis
+  loader/include/group versions. Remove the retired `dsh-invariants` dependency.
+- Declare `dsh.manifestVersion`, `engines.dsh`, package-name client activation
+  edges, and prerelease peer support for the 0.2.1 line.
+- Give this plugin its own bundle row (`dsh-plugin-manager`) and Host/Remote
+  namespace (`dshPluginManager`). The official `plugin-manager` / `pluginManager`
+  service remains available for installation, removal and official UI tooling;
+  remove the obsolete coexistence warning. Restart DSH and hard-refresh after
+  upgrading; manually inserted rows must use the new row id.
+- Protect the official manager, Remote access control and the current settings
+  shell. Treat namespaced protected row ids consistently in the UI and Host.
+- Add bilingual descriptions for the 42 newly covered official bundle rows,
+  including Remote controllers, Sidebar features, reminders and workspace services.
+- Exercise the actual 0.2.1 Gateway with its `remoteAccess` service and owner
+  Peer. Verify that non-owner and disposed Peer calls are rejected.
+- Add browser-artifact tests against the real SlotRegistry: package graph,
+  official namespace preservation, late slot declaration, owner reload,
+  Remote failure and plugin disposal. Extend CI to DSH 0.2.0-rc.2 and 0.1.5-rc.3.
+- Sort CSS module exports so rebuilding the committed browser artifact does
+  not introduce random property-order changes.
+
 Community catalog sources from [issue #4](https://github.com/2768651338/dsh-plugin-manager/issues/4).
 
 - **Optional JSON catalog sources.** Users can point the host half at one or

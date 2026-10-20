@@ -219,7 +219,7 @@ export const CATALOG: Readonly<Record<string, CatalogEntry>> = {
   ["@deepseek-ai/dsh-authorization"]: { name: "授权缝", desc: "插件自有凭据获取流程（ctx.authorization）：与用户对话取得凭据", nameEn: "Authorization seam", descEn: "Plugin-owned credential flows (ctx.authorization): obtains credentials by talking to the user", category: "core" as PluginCategory },
   ["@deepseek-ai/dsh-otel"]: { name: "OTLP 遥测通道", desc: "普通事件与会话日志的 OTLP 上报（可关闭）", nameEn: "OTLP telemetry", descEn: "OTLP reporting for ordinary events and session logs (opt-out)", category: "core" as PluginCategory },
   ["@deepseek-ai/dsh-plugin-package-inventory-deepseek"]: { name: "插件清单投影", desc: "把加载器中的插件包清单投喂给官方 DeepSeek 模型请求", nameEn: "Plugin package inventory", descEn: "Feeds the loader's plugin package inventory into official DeepSeek model requests", category: "core" as PluginCategory },
-  ["@deepseek-ai/dsh-plugin-manager"]: { name: "官方插件管理服务", desc: "dsh CLI/Web/agent 工具共享的 profile 插件与捆绑管理（0.2.0+）；与本插件的行同 id 时由本插件替换", nameEn: "Official plugin management", descEn: "Profile plugin and bundle management shared by dsh CLI/Web/agent tooling (0.2.0+); replaced by this plugin when row ids collide", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-plugin-manager"]: { name: "官方插件管理服务", desc: "dsh CLI/Web/agent 工具共享的 profile 插件安装、卸载与捆绑管理；与插件管家独立运行", nameEn: "Official plugin management", descEn: "Profile plugin installation, removal and bundle management shared by dsh CLI/Web/agent tooling; runs independently of Plugin Manager", category: "core" as PluginCategory },
   ["@deepseek-ai/dsh-deepseek-account-platform"]: { name: "DeepSeek 账号授权", desc: "通过浏览器 PKCE 流程授权 DeepSeek 账号", nameEn: "DeepSeek account auth", descEn: "Authorizes DeepSeek accounts via the browser PKCE flow", category: "llm" as PluginCategory },
   ["@deepseek-ai/dsh-deepseek-llm-api-extensions"]: { name: "DeepSeek 请求扩展注册", desc: "官方 DeepSeek 模型适配的增量请求字段注册表", nameEn: "DeepSeek request extensions", descEn: "Registry of incremental request fields for the official DeepSeek model adapter", category: "llm" as PluginCategory },
   ["@deepseek-ai/dsh-llm-deepseek-api-key"]: { name: "DeepSeek API Key 适配", desc: "DeepSeek api-key 提供者的认证与模型发现", nameEn: "DeepSeek API key adapter", descEn: "Auth and model discovery for the DeepSeek api-key provider", category: "llm" as PluginCategory },
@@ -240,6 +240,50 @@ export const CATALOG: Readonly<Record<string, CatalogEntry>> = {
   ["@deepseek-ai/dsh-client-ui-shortcuts"]: { name: "快捷键面板", desc: "快捷键参考、录制与本地偏好编辑", nameEn: "Shortcuts panel", descEn: "Shortcut reference, recording and local preference editing", category: "ui" as PluginCategory },
   ["@deepseek-ai/dsh-client-ui-settings-account"]: { name: "账号设置", desc: "管理 DeepSeek 登录与开放平台账单页入口", nameEn: "Account settings", descEn: "Manages DeepSeek sign-in and the open-platform billing page entry", category: "ui" as PluginCategory },
   ["@deepseek-ai/dsh-client-ui-plugin-manager"]: { name: "官方插件面板", desc: "官方侧边栏插件面板：安装/启停/重试/组合插件包（0.2.0+，与本插件的设置页标签互不冲突）", nameEn: "Official plugin panel", descEn: "Official sidebar plugin panel: install/enable/retry/bundle plugins (0.2.0+; does not conflict with this plugin's settings tab)", category: "ui" as PluginCategory },
+
+  // DSH 0.2.1-rc.2：按官方 dsh-base / dsh-web-app 补丁与 npm 包说明补齐。
+  ["@deepseek-ai/dsh-api-remote-access"]: { name: "远程访问控制", desc: "按调用者身份与方法控制远程权限，并提供访问权限快照", nameEn: "Remote access control", descEn: "Controls method access for non-owner Peers and publishes per-Peer access snapshots", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-plugin-manager/tools"]: { name: "官方插件管理工具", desc: "让 Agent 查询与管理当前 profile 的插件和组合插件包", nameEn: "Official plugin tools", descEn: "Agent tools for managing plugins and bundles in the current profile", category: "tool" as PluginCategory },
+  ["@deepseek-ai/dsh-working-directory"]: { name: "会话工作目录", desc: "管理会话的当前目录，持久化目录变更并提供模型上下文", nameEn: "Session working directory", descEn: "Tracks and persists Session working directories and their model context", category: "session" as PluginCategory },
+  ["@deepseek-ai/dsh-tool-working-directory"]: { name: "切换工作目录工具", desc: "让 Agent 读取或更改当前会话的工作目录", nameEn: "Working directory tool", descEn: "Lets the agent read and change the active Session working directory", category: "tool" as PluginCategory },
+  ["@deepseek-ai/dsh-web-deepseek-api"]: { name: "DeepSeek 搜索与抓取", desc: "为网页能力提供 DeepSeek Search 与 Fetch API 接口", nameEn: "DeepSeek search and fetch", descEn: "Provides DeepSeek Search and Fetch API implementations for web capabilities", category: "web" as PluginCategory },
+  ["@deepseek-ai/dsh-agent-preset-registry"]: { name: "智能体预设注册表", desc: "注册声明式 Agent 预设，并将编辑结果保存到 profile", nameEn: "Agent preset registry", descEn: "Registers declarative Agent presets with profile-backed editing", category: "agent" as PluginCategory },
+  ["@deepseek-ai/dsh-api-account-controller"]: { name: "账号远程接口", desc: "通过已认证的远程通道提供安全的账号操作", nameEn: "Account Remote controller", descEn: "Exposes safe account operations over authenticated Remote", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-api-job-controller"]: { name: "任务远程接口", desc: "提供后台任务观察流与引用计数管理的客户端任务输出", nameEn: "Job Remote controller", descEn: "Streams job observations and manages reference-counted client job output", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-api-session-controller"]: { name: "会话远程接口", desc: "提供会话命令、初始读取与实时控制通道", nameEn: "Session Remote controller", descEn: "Exposes Session commands, cold reads and live control transport", category: "session" as PluginCategory },
+  ["@deepseek-ai/dsh-api-settings-controller"]: { name: "设置远程接口", desc: "将设置服务的配置操作提供给远程设置界面", nameEn: "Settings Remote controller", descEn: "Exposes settings-domain configuration operations to Remote clients", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-api-terminal-controller"]: { name: "终端远程接口", desc: "管理会话终端，提供 Shell 发现、画面恢复与远程控制", nameEn: "Terminal Remote controller", descEn: "Manages Session terminals with shell discovery, screen recovery and Remote control", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-api-workspace-controller"]: { name: "工作区远程接口", desc: "提供工作区命令与可在重连后恢复的状态传输", nameEn: "Workspace Remote controller", descEn: "Exposes workspace commands with reconnect-safe state transport", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-api-workspace-files"]: { name: "工作区文件服务", desc: "提供有界文件读取、目录列表与实时文件元数据", nameEn: "Workspace files", descEn: "Provides bounded file reads, directory listings and live metadata", category: "storage" as PluginCategory },
+  ["@deepseek-ai/dsh-client-product-analytics"]: { name: "客户端使用统计", desc: "收集桌面产品事件并通过已认证通道上报主机", nameEn: "Client product analytics", descEn: "Collects desktop product events and reports them to the authenticated Host", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-attachment"]: { name: "附件展示", desc: "展示对话输入、消息图片与轨迹图片槽位中的附件", nameEn: "Attachment presentation", descEn: "Presents attachments in conversation input, message-image and trajectory-image slots", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-brand-official"]: { name: "官方品牌界面", desc: "为 Web 侧边栏提供 DeepSeek Harness 官方品牌内容", nameEn: "Official brand UI", descEn: "Provides official DeepSeek Harness branding in Web sidebar slots", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-deepseek-model-label-1017"]: { name: "DeepSeek 模型发布标记", desc: "为官方 DeepSeek Flash 模型名称显示 1017 临时发布标记", nameEn: "DeepSeek release label", descEn: "Adds the temporary 1017 release badge to official DeepSeek Flash model labels", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-open-in-app"]: { name: "在应用中打开", desc: "在会话标题和文档预览中提供用本机应用打开文件或工作区的入口", nameEn: "Open in application", descEn: "Adds controls for opening workspace directories and previewed files in installed applications", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-reference"]: { name: "文件与会话引用", desc: "统一 Web 端的 @文件与 @会话引用来源", nameEn: "File and Session references", descEn: "Provides unified Web @file and @session reference sources", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-schedule"]: { name: "提醒管理界面", desc: "管理主机任务，并展示会话提醒目录", nameEn: "Reminder management UI", descEn: "Provides Host task management and the Session reminder catalog", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-secret-mask"]: { name: "凭据显示遮罩", desc: "在已发送的用户文本中遮盖识别到的凭据", nameEn: "Credential display masking", descEn: "Masks recognized credentials in sent user text", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-settings-agent-loop"]: { name: "Agent 循环设置", desc: "设置智能体循环中并行工具调用数量的上限", nameEn: "Agent loop settings", descEn: "Configures the agent loop's parallel tool-call limit", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-settings-session-log"]: { name: "会话日志设置", desc: "控制是否随 DeepSeek API 请求上传会话日志", nameEn: "Session log settings", descEn: "Controls Session-log uploads accompanying DeepSeek API requests", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-settings-shell"]: { name: "Shell 执行设置", desc: "设置命令执行超时与单个输出流的大小上限", nameEn: "Shell executor settings", descEn: "Configures command timeouts and per-stream output limits", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-settings-subagent"]: { name: "子智能体设置", desc: "设置子智能体递归深度、并行数量与可选模型", nameEn: "Subagent settings", descEn: "Configures subagent recursion depth, parallel capacity and allowed models", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-settings-web-search"]: { name: "网页搜索设置", desc: "配置 DeepSeek 搜索的 API Key、端点与单次搜索预算", nameEn: "Web search settings", descEn: "Configures the DeepSeek search API key, endpoint and per-request search budget", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-sidebar-browser"]: { name: "侧边栏浏览器", desc: "在右侧边栏中提供沙箱隔离的网页标签页", nameEn: "Sidebar browser", descEn: "Provides sandboxed Web browser tabs in the right Sidebar", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-sidebar-documentpreview"]: { name: "侧边栏文档预览", desc: "预览 Office、表格、Markdown、代码、图片、PDF、HTML 与文本", nameEn: "Sidebar document previews", descEn: "Previews Office files, spreadsheets, Markdown, code, images, PDF, HTML and text", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-sidebar-files"]: { name: "侧边栏文件树", desc: "按需加载工作区目录并在侧边栏打开文件", nameEn: "Sidebar file tree", descEn: "Lazily lists workspace directories and opens files into the Sidebar", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-sidebar-right"]: { name: "右侧边栏", desc: "管理会话范围的停靠面板、展开按钮与导航状态", nameEn: "Right Sidebar", descEn: "Manages Session-bound docking panels, expansion controls and navigation state", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-client-ui-sidebar-terminal"]: { name: "侧边栏终端", desc: "在右侧边栏提供可交互的 Shell 标签页", nameEn: "Sidebar terminal", descEn: "Provides interactive shell tabs in the right Sidebar", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-file-reference-local"]: { name: "本地文件引用", desc: "通过有界模糊索引查找可引用的本地文件", nameEn: "Local file references", descEn: "Resolves local file references through bounded fuzzy indexes", category: "storage" as PluginCategory },
+  ["@deepseek-ai/dsh-harness-dev-context"]: { name: "Harness 开发上下文", desc: "向模型提供 Harness 源码目录和 Web 地址，不改写系统提示词", nameEn: "Harness development context", descEn: "Supplies the Harness checkout and Web GUI URL as model context without changing the system prompt", category: "agent" as PluginCategory },
+  ["@deepseek-ai/dsh-host-open-in-app"]: { name: "本机应用打开服务", desc: "提供应用目录、图标与启动接口，供文件和工作区打开入口使用", nameEn: "Host application launcher", descEn: "Serves the application catalog, icons and launch routes for opening files and workspaces", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-host-product-telemetry-otel"]: { name: "产品事件遥测", desc: "通过 OpenTelemetry HTTP 日志导出显式产品使用事件", nameEn: "Product event telemetry", descEn: "Exports explicit product usage events through OpenTelemetry HTTP logs", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-office-to-pdf"]: { name: "Office 转 PDF", desc: "通过有界队列与缓存提供共享 Office 文档转 PDF 能力", nameEn: "Office to PDF", descEn: "Converts Office documents to PDF with bounded queues and caching", category: "tool" as PluginCategory },
+  ["@deepseek-ai/dsh-schedule"]: { name: "持久化提醒", desc: "保存主机范围的提醒，通过统一管理接口回送到原会话", nameEn: "Durable reminders", descEn: "Stores Host-wide reminders with shared management and delivery to the original Session", category: "core" as PluginCategory },
+  ["@deepseek-ai/dsh-session-reference"]: { name: "跨会话引用", desc: "引用会话快照，并持久化标为不可信的模型上下文", nameEn: "Cross-session references", descEn: "Resolves Session snapshots and persists untrusted cross-session model context", category: "session" as PluginCategory },
+  ["@deepseek-ai/dsh-session-turn-outline"]: { name: "会话轮次大纲", desc: "从完整会话日志投影生成轮次大纲", nameEn: "Session turn outline", descEn: "Projects a whole-log turn outline from Session history", category: "session" as PluginCategory },
+  ["@deepseek-ai/dsh-tool-cordis/host"]: { name: "运行时接口检查", desc: "为插件开发提供只读的 Harness 运行时 API 检查", nameEn: "Runtime API inspection", descEn: "Provides read-only Harness runtime API inspection for plugin development", category: "tool" as PluginCategory },
+  ["@deepseek-ai/dsh-tool-subagent/model-selection-settings"]: { name: "子智能体模型设置", desc: "提供子智能体委派所用的模型选择设置", nameEn: "Subagent model settings", descEn: "Provides model-selection settings for subagent delegation", category: "ui" as PluginCategory },
+  ["@deepseek-ai/dsh-workspace-changes"]: { name: "工作区变更记录", desc: "从 Git 工作树快照和整文件捕获记录每轮文件变化并提供逐文件比较", nameEn: "Workspace change tracking", descEn: "Records per-turn changes from Git snapshots and whole-file captures with per-file comparisons", category: "storage" as PluginCategory },
 }
 
 /** 系统保护模块：缺失会导致应用/传输层/插件管家自身失效，界面不允许停用。 */
@@ -252,6 +296,7 @@ export const SYSTEM_MODULES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-typert-registry',
   '@deepseek-ai/dsh-typert-loader',
   '@deepseek-ai/dsh-api-gateway',
+  '@deepseek-ai/dsh-api-remote-access',
   '@deepseek-ai/dsh-host-apiproxy',
   // 大模型与工具管线（停用后 Agent 无法工作）
   '@deepseek-ai/dsh-llm',
@@ -282,9 +327,13 @@ export const SYSTEM_MODULES: ReadonlySet<string> = new Set([
   // 设置页外壳（插件管家标签页的宿主）
   '@deepseek-ai/dsh-client-ui-settings',
   '@deepseek-ai/dsh-client-ui-settings-plugins',
+  '@deepseek-ai/dsh-client-ui-settings-general',
+  '@deepseek-ai/dsh-client-ui-settings-plugin-inventory',
+  '@deepseek-ai/dsh-client-ui-renderer',
   '@deepseek-ai/dsh-client-locale',
   '@deepseek-ai/dsh-client-ui-layout',
   // 插件管家自身
+  '@deepseek-ai/dsh-plugin-manager',
   '@txc2768651338/dsh-plugin-manager',
 ])
 
@@ -293,6 +342,7 @@ export const SYSTEM_ROW_IDS: ReadonlySet<string> = new Set([
   'include',
   'loader',
   'plugin-manager',
+  'dsh-plugin-manager',
 ])
 
 /** 目录里未收录时的默认说明。 */

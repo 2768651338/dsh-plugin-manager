@@ -9,6 +9,7 @@ lib/types/
 Thumbs.db
 
 package-lock.json
+/.work/
 /.mimosa/
 /.zcode/
 

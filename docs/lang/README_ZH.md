@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.8.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7B68EE.svg)](https://github.com/topics/dsh-plugin)
@@ -28,6 +28,8 @@
 
 ---
 
+> **2026-10-20 · v0.9.0** — 适配 **DSH 0.2.1-rc.2**：使用包名声明前端依赖，独立行 `dsh-plugin-manager` 和远程命名空间 `dshPluginManager` 保留官方管理器的安装、卸载能力；新版远程接口遵循主机所有者访问限制。更新后重启 DSH 并按 Ctrl+F5。
+>
 > 🆕 **2026-10-01 · v0.7.0** — 适配 **DSH 0.2.0**（以 `0.2.0-rc.2` 包集验证），同时保持 0.1.x 宿主可用：**双形态 codec 工件**同时通过 0.1.x（zod 实例）与 0.2.0（`create()` 工厂）两代 typert 注册校验，端到端测试在 `0.2.0-rc.2` 与 `0.1.5-rc.3` 上**双向全绿**。目录补齐 0.2.0 新增行（dsh-hmr、DeepSeek 模型拆分、官方插件管理器行等），peer 范围扩展到 `0.2.0-rc.0+`。0.2.0 热生效不受影响（dsh-hmr 服务继续监听全局补丁文件）。
 >
 > 🆕 **2026-10-01 · v0.6.0** — 适配 **DSH 0.1.5**（以 `0.1.5-rc.3` 包集验证）：主机/浏览器两半在 0.1.5-rc.3 上构建并通过全部端到端测试，测试套件改为自包含（不再依赖本机 DSH 安装）。同时修复与 `@linxin666/dsh-web-ui-all` 的文案命名空间冲突。
@@ -57,14 +59,14 @@
 
 | 项目 | 说明 |
 |------|------|
-| DSH 版本 | **0.2.0** 线（以 `0.2.0-rc.2` 包集验证）与 **0.1.x**（双形态 codec 在 `0.1.5-rc.3` 上回归验证） |
-| 验证时间 | **2026-10-01**，web profile，Windows——主机链路与 ./typert 严格注册由端到端测试在 0.2.0-rc.2 与 0.1.5-rc.3 双环境覆盖 |
+| DSH 版本 | **0.2.1-rc.2**，回归覆盖 **0.2.0-rc.2** 与 **0.1.5-rc.3** |
+| 验证范围 | **2026-10-20**，Windows / Node 24：隔离 SDK 构建、主机严格 RPC、真实 SlotRegistry 生命周期；桌面客户端验收需另行进行 |
 | 安装机制 | `dsh plugin --profile web add`（bundle 补丁 + 双面行） |
 | 依赖的内置行 | dsh-base + dsh-web-app 自带的 typert-loader / api-gateway / client-modules |
 
 > 官方启动器以 tsx 源码模式启动；本插件的 ./typert 严格注册专门兼容普通 node 与 tsx 源码两种启动模式（tests/claims.e2e.mjs 覆盖）。如果你使用其它 DSH 版本，请先跑一遍测试再报问题。
 >
-> **DSH 0.2.0 说明**：dsh-base 捆绑现在自带官方插件管理器（`@deepseek-ai/dsh-plugin-manager`，行 id `plugin-manager`）。本插件的 bundle 补丁插入同名 id 行，后写的捆绑层生效——装了本插件即替换官方主机行；官方侧边栏插件面板（`@deepseek-ai/dsh-client-ui-plugin-manager`）是另一个表面，可能与本插件的设置页标签共存。
+> **与官方管理器并存**：本插件使用独立行 ID `dsh-plugin-manager`，服务和远程命名空间为 `dshPluginManager`。官方 `plugin-manager` 行与 `pluginManager` 命名空间继续为侧边栏、CLI 和 Agent 工具提供安装、卸载等能力。从 0.8.0 更新后请重启 DSH，再按 Ctrl+F5。手工配置中若用 `plugin-manager` 行加载本插件，请将该行 ID 改为 `dsh-plugin-manager`。
 
 ## 安装与卸载
 
@@ -123,7 +125,7 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 | 凭据 | 从不读取 |
 | 用户数据 | 从不读取（不接触会话、消息、提示词） |
 
-**安全模型**：本插件**不自带任何鉴权**——启停、备注编辑、备份导入等写操作的可访问性，完全由 DSH web 应用的信任栅栏决定。默认配置下 web server 只监听回环地址、仅本机会话能调用 RPC 端点，这是本插件赖以成立的前提。如果你把 DSH web server 配置为监听非回环地址（`host`/`port` 启动参数），**任何能触达该端口的人都可以启停插件、改写你的 `cordis.patch.yml` 与 profile 依赖**——请勿在不受信网络中暴露 web server。另请注意：标签页页脚会展示本地文件路径（补丁、覆盖文件和可选目录源配置，来自 `list` 快照），局域网可见的会话可借此得知这些路径。
+**访问控制**：本插件使用 DSH 主机的访问控制。DSH 0.2.1+ 的网关仅允许所有者 Peer 调用本插件的远程接口（包括 `list`），其他身份及已断开的 Peer 会在服务执行前被拒绝；旧版宿主沿用其原有信任边界。标签页页脚会展示 `list` 返回的本地配置文件路径。
 
 ## 功能
 
@@ -133,7 +135,7 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 | 🌐 社区目录源 | 可选本地/HTTPS JSON 目录源；无效源只产生警告并被跳过，内置目录和本地备注继续可用 |
 | 🔘 一键启停 | 开关写入 `~/.dsh/cordis.patch.yml`（全局层），DSH 的 HMR 观察者约 1 秒内实时重应用；启用时写显式 `disabled: false` 可压过低层停用 |
 | ✏️ 界面内备注 | 卡片上的「编辑备注」直接改中文名/说明（保存到 `~/.dsh/plugin-manager/catalog.json`），支持一键恢复默认 |
-| 🛡️ 防呆保护 | 引导/传输/设置外壳等系统行不可停用；!!js 表达式控制的行标注「表达式控制」；检测到官方插件管理器仍被加载（未按预期接管）时显示兼容性警告；覆盖文件损坏时给出提示与一键「改名保存」自救 |
+| 🛡️ 防呆保护 | 引导/传输/设置外壳与官方管理器等系统行不可停用；!!js 表达式控制的行标注「表达式控制」；覆盖文件损坏时给出提示与一键「改名保存」自救 |
 | 🔍 搜索与分类 | 按名称/说明/模块名搜索，按分类过滤，统计启用数 |
 | ↩️ 停用撤销 | 停用后在卡片上提供 9 秒「撤销」按钮，不再是即点即生效且无法反悔 |
 | 💾 备份与恢复 | 把备注 + 插件清单（profile 依赖/bundles）+ 启停补丁导出为单个 JSON；导入**先展示逐项预览**（将新增/覆盖的备注、依赖、bundles、将翻转的启停行），确认后才写入——合并语义，不删除已有条目。非常规依赖来源（`git:`/`file:`/URL/shorthand）需逐项勾选确认，未勾选的被跳过 |
@@ -142,9 +144,9 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 | 半侧 | 文件 | 职责 |
 |------|------|------|
-| 主机 | `lib/index.js` | 注册 `pluginManager` cordis 服务（Typert 远程）：`list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `previewBackup` / `importBackup` / `quarantineOverrides`。启停用手术式编辑补丁文件——保留注释与 !!js 表达式；所有写文件方法共用一条串行写队列（避免跨操作丢更新），导入拆为「只读预览 + 确认后合并」两步 |
+| 主机 | `lib/index.js` | 注册 `dshPluginManager` cordis 服务（Typert 远程）：`list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `previewBackup` / `importBackup` / `quarantineOverrides`。启停用手术式编辑补丁文件——保留注释与 !!js 表达式；所有写文件方法共用一条串行写队列（避免跨操作丢更新），导入拆为「只读预览 + 确认后合并」两步 |
 | 主机 | `lib/typert.host.js` | 导出 `./typert`，由 typert-loader 注册为**严格调用定义**。关键修复：DSH 以 tsx 源码模式启动时，网关与外部插件可能各持一份 typert-protocol，装饰器标记跨实例不可见（症状：所有调用 404）；严格注册走共享注册表声明，绕开模块实例身份问题 |
-| 浏览器 | `lib/client.js` | 经免注入通道 `ctx.get()` 挂载 `pluginManager` 远程命名空间（避开自挂载死锁），向 `settings.plugins.tab` 槽位注册「插件管家」标签页 |
+| 浏览器 | `lib/client.js` | 经免注入通道 `ctx.get()` 挂载 `dshPluginManager` 远程命名空间（避开自挂载死锁），向 `settings.plugins.tab` 槽位注册「插件管家」标签页 |
 
 > 运行依赖：`@deepseek-ai/cordis` 与 `@deepseek-ai/dsh-typert-protocol` 由 DSH 安装目录的 profiles/node_modules 回退链接提供，无需 pnpm 额外下载。
 
@@ -201,9 +203,9 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 | 症状 | 处理 |
 |------|------|
 | 标签页不出现 | 重启 DeepSeek Harness，再 Ctrl+F5 刷新页面（客户端包在启动时装载） |
-| 「暂时无法读取插件」且带错误代码块 | 看灰色错误详情：`pluginManager.list failed: ...` / `transport failure ...`，按下面条目对号入座 |
+| 「暂时无法读取插件」且带错误代码块 | 看灰色错误详情：`dshPluginManager.list failed: ...` / `transport failure ...`，按下面条目对号入座 |
 | 错误含 **404** 或 `invocation-unavailable` | 安装版本低于 0.2.0（缺少 ./typert 严格注册）——更新并重启 |
-| `cannot get property "remote.pluginManager" without inject` | 版本低于 0.2.2 —— 更新后刷新页面 |
+| `cannot get property "remote.dshPluginManager" without inject` | 版本低于 0.2.2 —— 更新后刷新页面 |
 | 开关点了没反应 | 检查 `~/.dsh/cordis.patch.yml` 是否保持行块结构（列 0 的 - 开头）；标注「表达式控制」的行由 !!js 表达式决定，需直接改配置文件 |
 | pnpm 报 `peer range @deepseek-ai/*@* does not match resolved 0.2.0-rc.2` | 无害——DSH 以 prerelease 发布这些包，semver `*` 不匹配 prerelease。v0.7.0+ 已声明 `>=0.1.0-rc.0 \|\| >=0.1.5-rc.0 \|\| >=0.2.0-rc.0`；其它插件可在 `pnpm-workspace.yaml` 加 `peerDependencyRules.allowAny: ['@deepseek-ai/*']` |
 | 日志在哪里 | 主机错误看 DSH 启动日志（启动器控制台）；客户端错误看浏览器 F12 控制台 |
@@ -240,10 +242,12 @@ node tests/claims.e2e.mjs       # 端点声明验证（普通与 tsx 源码启�
 ```
 
 > 测试所用的 DSH 主机包（dsh-app-boot、dsh-typert-*、dsh-api-gateway 等）已在
-> devDependencies 固定为 DSH `0.2.0-rc.2` 版本，所有入口路径通过
+> devDependencies 固定为 DSH `0.2.1-rc.2` 版本，所有入口路径通过
 > `import.meta.resolve` 解析——构建、测试、类型检查都不再依赖本机 DSH 安装。
-> 双形态 codec 的回归验证方式：临时把固定版本切回 `0.1.5-rc.3` 重跑全量测试，
-> 两代宿主必须同时通过。
+> CI 同时覆盖 0.2.1-rc.2（Node 22/24）、0.2.0-rc.2 与 0.1.5-rc.3（Node 24）。
+> 本地回归请使用隔离副本，运行 `node scripts/use-dsh-version.mjs 0.2.0-rc.2`
+> （也可选 `0.1.5-rc.3`），然后执行 `pnpm install --no-frozen-lockfile`、
+> `pnpm build` 和 `pnpm test`。
 
 **贡献**：Fork → 修改 → `pnpm build` → 跑上面的测试 → 向 main 分支提 PR。文档、目录条目、翻译等小型修复无需提前沟通。报 issue 时请附 DSH 版本和标签页里显示的完整错误详情。
 

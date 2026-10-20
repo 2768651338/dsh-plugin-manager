@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.8.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-10-20 · v0.9.0** — Compatible con **DSH 0.2.1-rc.2**: las dependencias del cliente usan nombres de paquete. La fila `dsh-plugin-manager` y el espacio remoto `dshPluginManager` conservan el gestor oficial. Reinicia DSH y pulsa Ctrl+F5 tras actualizar.
+>
 > 🆕 **2026-10-01 · v0.7.0** — Adaptado a **DSH 0.2.0** (verificado contra `0.2.0-rc.2`) manteniendo el funcionamiento en hosts 0.1.x: los artefactos codec de doble forma se registran tanto en la cadena typert de 0.1.x (instancia zod) como en la de 0.2.0 (fábrica `create()`) — toda la suite e2e pasa tanto en 0.2.0-rc.2 como en 0.1.5-rc.3. El catálogo incorpora las filas de 0.2.0 (`dsh-hmr`, la división del LLM de DeepSeek, las filas del plugin manager oficial); los rangos de peer se amplían a `0.2.0-rc.0`+. La recarga en caliente sigue funcionando en 0.2.0 (el servicio `dsh-hmr` vigila el archivo de parches global).
 >
 > 🆕 **2026-10-01 · v0.6.0** — Adaptado a **DSH 0.1.5** (verificado contra el conjunto de paquetes `0.1.5-rc.3`): la mitad host y la client compilan y pasan toda la suite e2e en 0.1.5-rc.3, y la suite de pruebas ahora es autocontenida (sin instalación local de DSH). También corrige una colisión de espacio de nombres de localización con `@linxin666/dsh-web-ui-all`.
@@ -79,9 +81,9 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 
 | Mitad | Archivo | Rol |
 |-------|---------|-----|
-| Host | `lib/index.js` | Registra el servicio cordis `pluginManager` (remoto Typert): `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`. Los interruptores usan edición quirúrgica del archivo de parches — se conservan comentarios y expresiones `!!js`; el archivo se relee antes de escribir para fusionar ediciones concurrentes. |
+| Host | `lib/index.js` | Registra el servicio cordis `dshPluginManager` (remoto Typert): `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`. Los interruptores usan edición quirúrgica del archivo de parches — se conservan comentarios y expresiones `!!js`; el archivo se relee antes de escribir para fusionar ediciones concurrentes. |
 | Host | `lib/typert.host.js` | Exporta `./typert`; el typert-loader lo registra como **definiciones de invocación estrictas**. Corrección clave: en el arranque con código fuente tsx, el gateway y un plugin externo pueden cargar dos copias de typert-protocol — los marcadores de decoradores son invisibles entre copias (síntoma: todos los llamados devuelven 404). El registro estricto pasa por el registro compartido y evita el problema de identidad de instancia de módulo. |
-| Navegador | `lib/client.js` | Monta el espacio de nombres remoto `pluginManager` mediante el canal `ctx.get()` sin inyección (evita un bloqueo de auto-montaje) y registra la pestaña Plugin Manager en el slot `settings.plugins.tab`. |
+| Navegador | `lib/client.js` | Monta el espacio de nombres remoto `dshPluginManager` mediante el canal `ctx.get()` sin inyección (evita un bloqueo de auto-montaje) y registra la pestaña Plugin Manager en el slot `settings.plugins.tab`. |
 
 > Dependencias en tiempo de ejecución: `@deepseek-ai/cordis` y `@deepseek-ai/dsh-typert-protocol` se resuelven mediante los enlaces de respaldo `profiles/node_modules` de DSH — sin descargas adicionales de pnpm.
 
@@ -99,7 +101,7 @@ Prioridad: archivo de anulaciones > catálogo integrado > nombre corto en inglé
 
 ## Seguridad
 
-Este plugin **no incluye autenticación propia**: quién puede alcanzar sus operaciones de escritura (activar/desactivar, notas, importación de copias de seguridad) lo decide por completo la barrera de confianza de la app web de DSH. Por defecto, el servidor web solo escucha en la interfaz de loopback. Si configuras el servidor web de DSH en una dirección distinta de loopback (opciones `host`/`port`), **cualquiera que alcance ese puerto podrá alternar plugins y reescribir tu `cordis.patch.yml` y las dependencias del perfil** — no expongas el servidor web a redes no confiables.
+Este plugin usa el control de acceso del Host DSH. Desde DSH 0.2.1, solo los Peers propietarios pueden llamar a sus interfaces Remote; se rechazan otros Peers y los desconectados. En hosts anteriores se aplica su barrera de confianza. La interfaz muestra rutas locales de configuración.
 
 ## Estructura del proyecto
 

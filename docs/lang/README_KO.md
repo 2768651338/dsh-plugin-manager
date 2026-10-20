@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.8.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-10-20 · v0.9.0** — **DSH 0.2.1-rc.2** 지원. 클라이언트 의존성은 패키지 이름으로 선언합니다. 독립 행 `dsh-plugin-manager`와 Remote 네임스페이스 `dshPluginManager`를 사용해 공식 관리자를 유지합니다. 업데이트 후 DSH를 다시 시작하고 Ctrl+F5를 누르세요.
+>
 > 🆕 **2026-10-01 · v0.7.0** — **DSH 0.2.0** 대응(`0.2.0-rc.2`로 검증)과 동시에 0.1.x 호스트도 계속 동작: 듀얼 폼 codec 산출물이 0.1.x(zod 인스턴스)와 0.2.0(`create()` 팩토리) 양쪽 typert 체인에 모두 등록되어, 전체 e2e 스위트가 0.2.0-rc.2와 0.1.5-rc.3 양쪽에서 모두 통과합니다. 카탈로그에는 0.2.0 행(`dsh-hmr`, DeepSeek LLM 분할, 공식 플러그인 관리자 행)이 추가되었고 peer 범위는 `0.2.0-rc.0`+로 확대되었습니다. 핫 리로드도 0.2.0에서 계속 동작합니다(`dsh-hmr` 서비스가 전역 패치 파일을 감시).
 >
 > 🆕 **2026-10-01 · v0.6.0** — **DSH 0.1.5** 대응(`0.1.5-rc.3` 패키지 세트로 검증): 호스트/클라이언트 양쪽 모두 0.1.5-rc.3에서 빌드되고 전체 e2e 스위트를 통과했으며, 테스트 스위트가 자기완결형이 되어 로컬 DSH 설치가 필요 없습니다. `@linxin666/dsh-web-ui-all`과의 로캘 네임스페이스 충돌도 수정했습니다.
@@ -79,9 +81,9 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 
 | 절반 | 파일 | 역할 |
 |------|------|------|
-| 호스트 | `lib/index.js` | `pluginManager` cordis 서비스(Typert 원격) 등록: `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`. 전환은 패치 파일 수술 편집 — 주석과 `!!js` 표현식 보존, 쓰기 전 재읽기로 동시 편집 병합 |
+| 호스트 | `lib/index.js` | `dshPluginManager` cordis 서비스(Typert 원격) 등록: `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`. 전환은 패치 파일 수술 편집 — 주석과 `!!js` 표현식 보존, 쓰기 전 재읽기로 동시 편집 병합 |
 | 호스트 | `lib/typert.host.js` | `./typert`를 내보내고 typert-loader가 **엄격한 호출 정의**로 등록. 핵심 수정: tsx 소스 실행 시 게이트웨이와 외부 플러그인이 typert-protocol 사본을 각각 가질 수 있고, 데코레이터 마커가 사본 간에 보이지 않음(증상: 모든 호출이 404). 엄격 등록은 공유 레지스트리를 거쳐 모듈 인스턴스 정체성 문제를 우회 |
-| 브라우저 | `lib/client.js` | 주입 없는 `ctx.get()` 채널로 `pluginManager` 원격 네임스페이스를 마운트(자체 마운트 교착 방지)하고 `settings.plugins.tab` 슬롯에 탭 등록 |
+| 브라우저 | `lib/client.js` | 주입 없는 `ctx.get()` 채널로 `dshPluginManager` 원격 네임스페이스를 마운트(자체 마운트 교착 방지)하고 `settings.plugins.tab` 슬롯에 탭 등록 |
 
 > 런타임 의존성: `@deepseek-ai/cordis`와 `@deepseek-ai/dsh-typert-protocol`은 DSH의 `profiles/node_modules` 폴백 링크로 해결되며 pnpm 추가 다운로드가 필요 없습니다.
 
@@ -99,7 +101,7 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 
 ## 보안
 
-이 플러그인은 **자체 인증을 제공하지 않습니다** — 활성화/비활성화, 메모, 백업 가져오기 같은 쓰기 작업에 누가 접근할 수 있는지는 전적으로 DSH 웹 앱의 신뢰 장벽이 결정합니다. 기본 설정에서 웹 서버는 루프백 인터페이스에서만 수신합니다. `host`/`port` 실행 옵션으로 루프백이 아닌 주소에서 수신하도록 설정하면, **그 포트에 닿을 수 있는 사람은 누구든 플러그인을 토글하고 `cordis.patch.yml`과 프로필 의존성을 재작성할 수 있습니다** — 신뢰할 수 없는 네트워크에 웹 서버를 노출하지 마세요.
+이 플러그인은 DSH 호스트의 접근 제어를 사용합니다. DSH 0.2.1부터 소유자 Peer만 Remote 인터페이스를 호출할 수 있으며, 다른 Peer와 연결이 종료된 Peer는 거부됩니다. 이전 호스트에서는 해당 버전의 신뢰 경계가 적용됩니다. 화면에는 로컬 설정 경로가 표시됩니다.
 
 ## 프로젝트 구조
 

@@ -556,11 +556,6 @@ export function PluginManagerTab({ list, setEnabled, setOverride, removeOverride
       ) : null}
       {state.status === 'ready' ? (
         <div className={css.catalog}>
-          {state.snapshot.compatibilityWarning !== undefined ? (
-            <div className={css.banner} role="status">
-              <p className={css.bannerText}>{t('compatWarning')}</p>
-            </div>
-          ) : null}
           {state.snapshot.overridesWarning !== undefined ? (
             <div className={css.banner} role="status">
               <p className={css.bannerText}>

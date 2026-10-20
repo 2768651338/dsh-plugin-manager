@@ -35,9 +35,9 @@ export const TYPERT = {
   schemas: [],
   invocations: [
     {
-      id: PACKAGE + '#pluginManager/list',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/list',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'list',
       invocation: { kind: 'direct' },
       parameters: [],
@@ -45,9 +45,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 1, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/setEnabled',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/setEnabled',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'setEnabled',
       invocation: { kind: 'direct' },
       parameters: [
@@ -68,9 +68,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 2, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/setOverride',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/setOverride',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'setOverride',
       invocation: { kind: 'direct' },
       parameters: [
@@ -97,9 +97,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 3, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/removeOverride',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/removeOverride',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'removeOverride',
       invocation: { kind: 'direct' },
       parameters: [
@@ -114,9 +114,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 4, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/exportBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/exportBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'exportBackup',
       invocation: { kind: 'direct' },
       parameters: [],
@@ -124,9 +124,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 5, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/importBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/importBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'importBackup',
       invocation: { kind: 'direct' },
       parameters: [
@@ -147,9 +147,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 6, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/previewBackup',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/previewBackup',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'previewBackup',
       invocation: { kind: 'direct' },
       parameters: [
@@ -164,9 +164,9 @@ export const TYPERT = {
       sourceLocation: { file: 'packages/external/dsh-plugin-manager/src/index.ts', line: 7, column: 1 },
     },
     {
-      id: PACKAGE + '#pluginManager/quarantineOverrides',
-      service: 'pluginManager',
-      namespace: 'pluginManager',
+      id: PACKAGE + '#dshPluginManager/quarantineOverrides',
+      service: 'dshPluginManager',
+      namespace: 'dshPluginManager',
       method: 'quarantineOverrides',
       invocation: { kind: 'direct' },
       parameters: [],
