@@ -94,6 +94,9 @@
 - 过程记录：此前 `~/.npmrc` 的旧 token 连续三轮 401（`npm whoami` 直接 `E401`），改用
   `npm login --auth-type=web` 重新登录后，publish 触发 npm 的 2FA 加验，通过网页授权页完成；
   发布即生效，registry 同步约 45 秒后 `0.10.0` 可被 `npm pack` 拉取。
+- 安装链路复核：全新 `DSH_HOME`（`.work/dsh-home-npm`）执行
+  `dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.10.0`，pnpm 5.2 s 装好，`plugin list`
+  识别为 `0.10.0`，`dsh web` 4 s 起服（`/` 返回 401 = 需要 token 的正常鉴权），日志无插件加载报错。
 
 ### 4.2 GitHub
 
