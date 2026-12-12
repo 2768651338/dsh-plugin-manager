@@ -84,13 +84,16 @@
 
 ### 4.1 npm
 
-- npm 上该包目前只有 `0.7.0`（`0.8.0`/`0.9.0` 走的是 GitHub Release）。
-- `C:\Users\Administrator\.npmrc` 中存在一条 40 字符的 `//registry.npmjs.org/:_authToken`，但直接带
-  `Authorization: Bearer` 请求 `https://registry.npmjs.org/-/whoami` 返回 **401**，`npm whoami` 同为
-  `E401`。即账号下这条 token 已失效（吊销/过期），不是单纯“未登录”。
-- `npm publish --dry-run` 可正常打包：7 个文件、154.5 kB、unpacked 638.1 kB，说明发布链路除鉴权外均就绪。
-- 修复方式（需账号持有人操作）：`npm login` 重新登录，或在 npm 网页端生成新 token 写入 `.npmrc`；
-  之后执行 `npm publish --access public` 即可，无需改代码。
+- 2026-12-13 00:53 CST 已从本机发布：`npm publish --access public` 返回
+  `+ @txc2768651338/dsh-plugin-manager@0.10.0`，`dist-tags.latest = 0.10.0`。
+- 完整性：registry 记录的 `dist.shasum` 为 `e39fc2d4dbc95ff1fd9ee803fad38515579501e1`，
+  `dist.integrity` 为 `sha512-+2kVm0XGuaTpUtcd4XqgZUlaLfSMJukbgPBiUgpU+HhPAH0P5yv7s/IZccDgd47hvvicpz6iIX965Qd1GO5Ogw==`。
+- 回抽核验：`npm pack @txc2768651338/dsh-plugin-manager@0.10.0` 下载的 TGZ 为 154,490 B，
+  SHA-256 `f15824b4267555d7494ce9f7def44bfe6bcb36325049ec7ff2bdc56c22b3f929`，与 GitHub Release
+  附件和本地交付包逐字节一致。
+- 过程记录：此前 `~/.npmrc` 的旧 token 连续三轮 401（`npm whoami` 直接 `E401`），改用
+  `npm login --auth-type=web` 重新登录后，publish 触发 npm 的 2FA 加验，通过网页授权页完成；
+  发布即生效，registry 同步约 45 秒后 `0.10.0` 可被 `npm pack` 拉取。
 
 ### 4.2 GitHub
 
