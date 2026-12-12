@@ -9,6 +9,8 @@ lib/types/
 Thumbs.db
 
 package-lock.json
+/.pnpm-store/
+/.dsh-code-index/
 /.work/
 /.mimosa/
 /.zcode/

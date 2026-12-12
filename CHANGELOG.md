@@ -4,6 +4,30 @@ All notable changes to dsh-plugin-manager are documented here.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-12
+
+### DSH 0.2.3-alpha.4 compatibility (2026-12-12)
+
+- Move the settings entry to the **`settings.section`** slot. DSH 0.2.3 removed
+  `settings.plugins.tab`; the manager now registers a section (`id: "manager"`,
+  `order: 20`) with a `label` hook, so it still opens as a full page inside
+  Settings instead of a tab.
+- Emit Typert invocation parameters with **both** `codec` and `strictCodec`.
+  The 0.2.3 client mount builds strict-mode inputs from `parameter.strictCodec`
+  and would otherwise reject every call.
+- Track the 0.2.3 client plugin lifecycle: the mount promise is owned by
+  `ctx.effect`, so unloading during a pending mount disposes the Remote
+  namespace and locale dictionary instead of leaking them.
+- Upgrade the SDK to **0.2.3-alpha.4**: Cordis `4.2.0-alpha.3`, plugins
+  loader/include/group `1.2.0-alpha.3`, `@types/react` 19, and React
+  `19.3.1` for the browser artifact. Peer/dev ranges and `engines.dsh` now
+  require `>=0.2.3-alpha.4 <0.3.0-0`; earlier 0.2.x hosts are no longer
+  claimed.
+- Extend the browser-artifact suite: the 0.2.3 renderer consumes
+  `@deepseek-ai/dsh-client-ui-slots/client` as a classic artifact (evaluated
+  in the same VM), the slot is declared late, and the section ordering plus
+  `strictCodec` shape are asserted.
+
 ## [0.9.0] — 2026-10-20
 
 ### DSH 0.2.1 compatibility (2026-10-20)

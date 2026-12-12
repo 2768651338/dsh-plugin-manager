@@ -1,10 +1,15 @@
 /**
- * 插件管家浏览器半：挂载 dshPluginManager 远程命名空间，并向“设置→插件”注册标签页。
+ * 插件管家浏览器半：挂载 dshPluginManager 远程命名空间，并在「设置」里注册“插件管家”分区。
+ *
+ * 0.2.3 起设置区改为「分区导航」模型：旧的 settings.plugins.tab 标签栏被移除，
+ * 官方把插件管理搬进侧栏 Plugins 面板；第三方插件改用自己的 settings.section
+ * 条目进入设置页（owner props 只有 `{ close }`，页面内容仍由插件自绘）。
  *
  * 关键点：
  * - 不在 dsh.client.inject 里声明 'remote.dshPluginManager'（挂载发生在 apply 内，
- *   注入会导致自身 fiber 永久 pending）——先 $mount 再通过 ctx.remote.dshPluginManager 访问。
- * - $mount 与标签页注册都在 apply 里完成；远程调用在注入面里解包 RemoteResult。
+ *   注入会导致自身 fiber 永久 pending）——先 $mount 再通过 ctx.get() 取命名空间。
+ * - $mount 的 Promise 立刻挂到 ctx.effect 的清理函数上：插件在挂载完成前卸载也能释放。
+ * - 设置分区注册在挂载完成后进行；槽位由 ui-settings 声明，late declare 时自动补登记。
  * @module dsh-plugin-manager/client
  */
 
@@ -27,15 +32,20 @@ export const NS = 'settings.dshPluginManager'
 /** 所需服务（cordis 注入）。 */
 export const inject = ['slots', 'locale', 'remote']
 
-/** 挂载远程命名空间并注册设置标签页。 */
+/** 设置分区 id：导航 key，与侧栏/官方插件页的 `plugins` 面板互不冲突。 */
+export const SECTION_ID = 'manager'
+
+/** 挂载远程命名空间并注册设置分区。 */
 export async function apply(ctx: ClientContext): Promise<void> {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-plugin-manager: dictionaries')
 
-  // 1) 挂载 dshPluginManager 命名空间（返回 disposer，随插件卸载自动清理）。
-  await ctx.effect(async () => {
-    const dispose = await ctx.remote.$mount(TYPERT_REMOTE)
-    return dispose
+  // 1) 挂载 dshPluginManager 命名空间。清理函数同步注册：mount 尚未兑现时卸载，
+  //    兑现后立刻释放，避免远程命名空间泄漏到下一个 Chromium 渲染进程复用周期。
+  const mount = ctx.remote.$mount(TYPERT_REMOTE)
+  ctx.effect(() => () => {
+    void mount.then((dispose) => { void dispose() })
   }, 'dsh-plugin-manager: remote mount')
+  await mount
 
   const t = ctx.locale.bind(NS)
 
@@ -108,10 +118,10 @@ export async function apply(ctx: ClientContext): Promise<void> {
   }
   const injected = (): PluginManagerTabInjected => ({ list, setEnabled, setOverride, removeOverride, exportBackup, importBackup, previewBackup, quarantineOverrides, localeLang })
 
-  // 3) 注册标签页（排在“插件列表”之后）。
-  ctx.slots.inject('settings.plugins.tab', () => ctx.slots.register({
-    name: 'settings.plugins.tab',
-    id: 'manager',
+  // 3) 注册设置分区（导航里排在官方条目之后）。label 是 thunk：语言切换时重读。
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section',
+    id: SECTION_ID,
     order: 20,
     label: () => t('tab'),
     locale: NS,

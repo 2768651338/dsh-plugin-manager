@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.10.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7B68EE.svg)](https://github.com/topics/dsh-plugin)
@@ -29,10 +29,13 @@
 
 ---
 
-> **2026-10-20 · v0.9.0** — Adapted to **DSH 0.2.1-rc.2**. The browser
-> manifest declares package dependencies, and the independent `dsh-plugin-manager`
-> row / `dshPluginManager` namespace preserves the official manager's install and
-> uninstall services. DSH 0.2.1 enforces owner access to these Remote endpoints.
+> **2026-12-12 · v0.10.0** — Adapted to **DSH 0.2.3-alpha.4**. The settings
+> entry moved from the removed `settings.plugins.tab` slot to
+> `settings.section`, invocation parameters now carry the `strictCodec` that
+> 0.2.3's client mount requires, and the SDK is pinned to the 0.2.3-alpha.4 /
+> Cordis 4.2.0-alpha.3 / React 19 line. The independent `dsh-plugin-manager`
+> row and `dshPluginManager` namespace still preserve the official manager's
+> install and uninstall services, with owner-only Remote access enforced.
 >
 > 🆕 **2026-10-01 · v0.7.0** — Adapted to **DSH 0.2.0** (`0.2.0-rc.2`) with a
 > **dual-form codec artifact** that registers on both the 0.1.x and the 0.2.0
@@ -72,8 +75,8 @@
 
 | Item | Value |
 |------|-------|
-| DSH version | **0.2.1-rc.2**, with regression coverage for **0.2.0-rc.2** and **0.1.5-rc.3** |
-| Verification | **2026-10-20**, Windows / Node 24: isolated SDK builds and tests, strict Host RPC and actual browser SlotRegistry lifecycle. This does not replace a Desktop acceptance check. |
+| DSH version | **0.2.3-alpha.4** (`engines.dsh` = `>=0.2.3-alpha.4 <0.3.0-0`); 0.2.1 and earlier no longer declared |
+| Verification | **2026-12-12**, Windows / Node 24: typecheck + build against the 0.2.3-alpha.4 SDK, 11 test suites (Host RPC, Gateway path, browser SlotRegistry against the real 0.2.3 renderer). This does not replace a Desktop acceptance check. |
 | Install mechanism | `dsh plugin --profile web add` (bundle patch + dual-face row) |
 | Depends on | typert-loader / api-gateway / client-modules rows shipped in `dsh-base` + `dsh-web-app` |
 
@@ -159,7 +162,7 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 |------|------|------|
 | Host | `lib/index.js` | Registers the `dshPluginManager` cordis service (Typert remote): `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `previewBackup` / `importBackup` / `quarantineOverrides`. Toggles use surgical patch-file editing — comments and `!!js` expressions preserved. Every file-writing method shares one serialized write queue (no cross-operation lost updates), and import runs as a read-only preview followed by a confirmed merge. |
 | Host | `lib/typert.host.js` | Exports `./typert`; the typert-loader registers it as **strict invocation definitions**. Crucial fix: under tsx source launch the gateway and an external plugin can hold two copies of typert-protocol — decorator markers are invisible across copies (symptom: every call 404s). Strict registration goes through the shared registry, sidestepping module-instance identity. |
-| Browser | `lib/client.js` | Mounts the `dshPluginManager` remote namespace via the inject-free `ctx.get()` channel (avoids a self-mount deadlock) and registers the Plugin Manager tab in the `settings.plugins.tab` slot. |
+| Browser | `lib/client.js` | Mounts the `dshPluginManager` remote namespace via the inject-free `ctx.get()` channel (avoids a self-mount deadlock) and registers the Plugin Manager page in the `settings.section` slot (DSH 0.2.3 replaced the removed `settings.plugins.tab`). |
 
 > Runtime dependencies: `@deepseek-ai/cordis` and `@deepseek-ai/dsh-typert-protocol` resolve through DSH's `profiles/node_modules` fallback links — no extra pnpm downloads.
 
@@ -269,7 +272,7 @@ node tests/host-gateway.e2e.mjs # host gateway end-to-end (incl. override-file c
 node tests/claims.e2e.mjs       # endpoint claims under plain-node and tsx source launch
 ```
 
-CI runs `lint` + `typecheck` + `build` + `test` on Node 22/24 against DSH 0.2.1-rc.2, and on Node 24 against 0.2.0-rc.2 and 0.1.5-rc.3. The client registration suite executes the built closure factory against each SDK's actual SlotRegistry, including late slot declaration, reload and disposal.
+CI runs `lint` + `typecheck` + `build` + `test` on Node 22/24 against DSH 0.2.3-alpha.4. The client registration suite executes the built closure factory against the actual 0.2.3 renderer SlotRegistry (whose Slots runtime is itself a classic browser artifact), including late `settings.section` declaration, section ordering, reload and disposal.
 
 > Artifact shape note: the two hand-written typert artifacts (`src/client/remote.ts`,
 > `src/typert-host.ts`) keep their generator-aligned descriptor shapes but share one
@@ -278,12 +281,13 @@ CI runs `lint` + `typecheck` + `build` + `test` on Node 22/24 against DSH 0.2.1-
 > the schemas back out.
 
 > The DSH host packages the tests boot against (`dsh-app-boot`, `dsh-typert-*`,
-> `dsh-api-gateway`, …) are pinned devDependencies at the DSH `0.2.1-rc.2`
+> `dsh-api-gateway`, …) are pinned devDependencies at the DSH `0.2.3-alpha.4`
 > versions, and every entry path is resolved via `import.meta.resolve` — no
 > local DSH installation is needed to build, test, or typecheck. The dual-form
 > codec artifacts are regression-verified in isolated checkouts with
-> `node scripts/use-dsh-version.mjs 0.2.0-rc.2` (or `0.1.5-rc.3`), followed by
-> `pnpm install --no-frozen-lockfile`, `pnpm build` and `pnpm test`.
+> `node scripts/use-dsh-version.mjs <version>` for the versions still claimed
+> by `engines.dsh`, followed by `pnpm install --no-frozen-lockfile`,
+> `pnpm build` and `pnpm test`.
 
 **Contributing.** Fork → change → `pnpm build` → run the tests above → open a PR against `main`. Small fixes (docs, catalog entries, translations) are welcome without prior discussion. Report issues with the DSH version and the exact error detail shown in the tab.
 

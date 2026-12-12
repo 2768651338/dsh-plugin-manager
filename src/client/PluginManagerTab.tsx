@@ -32,9 +32,9 @@ export interface PluginManagerTabInjected {
   localeLang: () => 'zh' | 'en'
 }
 
-/** 设置槽位渲染器组装的完整 props。 */
+/** 设置分区渲染器组装的完整 props（0.2.3：settings.section，owner props 含 close）。 */
 export type PluginManagerTabProps =
-  PropsRuntime<'settings.plugins.tab'>
+  PropsRuntime<'settings.section'>
   & PropsLocale<'settings.dshPluginManager'>
   & InjectFace<PluginManagerTabInjected>
 
