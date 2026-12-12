@@ -62,7 +62,20 @@
 - 插件管家自身为受保护条目，界面只显示「已启用」标签，不提供停用开关（符合系统插件保护预期）。
 - 验证完毕后已删除隔离实例的补丁文件，恢复初始状态。
 
-### 3.4 未覆盖项
+### 3.4 CI（GitHub Actions）
+
+- `.github/workflows/ci.yml` 已对齐到唯一支持宿主：`node 24` + `pnpm install --frozen-lockfile` +
+  `pnpm lint`/`typecheck`/`build`/`test`（`package.json` 与 lockfile 均钉在 `0.2.3-alpha.4`）。
+  需要回测旧 SDK 时用 `node scripts/use-dsh-version.mjs <version>` 并加 `--no-frozen-lockfile`。
+- `scripts/use-dsh-version.mjs` 增加 `0.2.3-alpha.4` 版本集（cordis `4.2.0-alpha.3`、三个
+  `cordis-plugin-*` 均 `1.2.0-alpha.3`），并修正 `@deepseek-ai/dsh-api-remote-access` 在
+  0.2.3 仍存在的判断；`0.2.3-alpha.4` 跑脚本的输出与仓库 `package.json` 逐字节一致。
+- `eslint.config.js` 忽略 `.work/**`（隔离实例、浏览器脚本与解包产物），否则本地 lint 会被
+  脚手架文件污染。
+- 运行记录：`1dc7f20` 触发 run 48951924528 → `verify` 成功；`637ccd1` 触发 run 48952022921 →
+  `verify` 成功（完成/成功，check run `verify => success`）。
+
+### 3.5 未覆盖项
 
 - 未在用户正在使用的桌面 profile（`E:\dsh\profiles\desktop`）中安装：安装需要重启 DSH，
   会中断当前会话环境，留待用户择时手动重启验证。
