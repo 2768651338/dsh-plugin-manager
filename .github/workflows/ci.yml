@@ -9,9 +9,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           # tsdown 0.22 要求 node ^22.18 || >=24.11；DSH 0.2.3 自身要求 node ^24.22.3 || >=26.13.1。
           node-version: 24
