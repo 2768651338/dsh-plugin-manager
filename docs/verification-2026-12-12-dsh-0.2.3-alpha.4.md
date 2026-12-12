@@ -48,13 +48,38 @@
   - 设置页底部显示 `当前版本：0.2.3-alpha.4`
 - 截图：`.work/shots/05-manager.png`（面板）、`06-refresh.png`、`07-edit-dialog.png`、`08-after-cancel.png`
 
-### 3.3 未覆盖项
+### 3.3 启停写路径
+
+- 在真实页面点击「启用 官方插件管理工具」（`tool-plugin-manager` 子条目），全局层
+  `cordis.patch.yml` 立即生成条目：
+
+  ```yaml
+  - id: tool-plugin-manager
+    disabled: false
+  ```
+
+- 再点击「停用」，同一文件改写为 `disabled: true`，页面状态同步从「已停用」变为「已启用」再变回。
+- 插件管家自身为受保护条目，界面只显示「已启用」标签，不提供停用开关（符合系统插件保护预期）。
+- 验证完毕后已删除隔离实例的补丁文件，恢复初始状态。
+
+### 3.4 未覆盖项
 
 - 未在用户正在使用的桌面 profile（`E:\dsh\profiles\desktop`）中安装：安装需要重启 DSH，
   会中断当前会话环境，留待用户择时手动重启验证。
-- 未做插件互斥开关的写入验证（会改动隔离实例的 `cordis.patch.yml`），仅验证读取与刷新。
 
 ## 4. 发布状态
 
-- npm：`npm whoami` 返回 `E401`，本机无 `.npmrc` token、无 `NPM_TOKEN`，`npm publish` 未执行。
-- GitHub：`gh` 已登录（账号 2768651338，scopes 含 repo/workflow），待 npm 发布后创建 `v0.10.0` Release。
+### 4.1 npm
+
+- npm 上该包目前只有 `0.7.0`（`0.8.0`/`0.9.0` 走的是 GitHub Release）。
+- `C:\Users\Administrator\.npmrc` 中存在一条 40 字符的 `//registry.npmjs.org/:_authToken`，但直接带
+  `Authorization: Bearer` 请求 `https://registry.npmjs.org/-/whoami` 返回 **401**，`npm whoami` 同为
+  `E401`。即账号下这条 token 已失效（吊销/过期），不是单纯“未登录”。
+- `npm publish --dry-run` 可正常打包：7 个文件、154.5 kB、unpacked 638.1 kB，说明发布链路除鉴权外均就绪。
+- 修复方式（需账号持有人操作）：`npm login` 重新登录，或在 npm 网页端生成新 token 写入 `.npmrc`；
+  之后执行 `npm publish --access public` 即可，无需改代码。
+
+### 4.2 GitHub
+
+- `gh` 已登录（账号 2768651338，scopes 含 `repo`/`workflow`），仓库 `2768651338/dsh-plugin-manager` 为公开。
+- 本次交付走 GitHub Release：tag `v0.10.0`、源码 ZIP、可安装 TGZ 与 SHA-256 校验文件。
