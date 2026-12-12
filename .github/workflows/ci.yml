@@ -8,28 +8,18 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # tsdown 0.22 要求 node ^22.18 || >=24.11，node 20 跑不了构建。
-        include:
-          - { node: 22, dsh: '0.2.1-rc.2' }
-          - { node: 24, dsh: '0.2.1-rc.2' }
-          - { node: 24, dsh: '0.2.0-rc.2' }
-          - { node: 24, dsh: '0.1.5-rc.3' }
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          # tsdown 0.22 要求 node ^22.18 || >=24.11；DSH 0.2.3 自身要求 node ^24.22.3 || >=26.13.1。
+          node-version: 24
           cache: pnpm
-      - if: matrix.dsh == '0.2.1-rc.2'
-        run: pnpm install --frozen-lockfile
-      - if: matrix.dsh != '0.2.1-rc.2'
-        run: |
-          node scripts/use-dsh-version.mjs ${{ matrix.dsh }}
-          pnpm install --no-frozen-lockfile
+      # package.json 与 lockfile 已固定到 DSH 0.2.3-alpha.4（engines.dsh >=0.2.3-alpha.4）。
+      # 需要验证旧 SDK 时改用 scripts/use-dsh-version.mjs 再 --no-frozen-lockfile，例如：
+      #   node scripts/use-dsh-version.mjs 0.2.1-rc.2 && pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build

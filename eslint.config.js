@@ -9,7 +9,7 @@ import globals from 'globals'
 
 export default tseslint.config(
   // 构建产物、依赖与文档不参与 lint。
-  { ignores: ['lib/**', 'node_modules/**', 'docs/**'] },
+  { ignores: ['lib/**', 'node_modules/**', 'docs/**', '.work/**'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
