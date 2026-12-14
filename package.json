@@ -1,7 +1,7 @@
 {
   "name": "@txc2768651338/dsh-plugin-manager",
   "description": "插件管家——图形化插件管理：中文名与用途说明目录 + 一键启停（写入全局 cordis.patch.yml，实时热生效）",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
   "main": "lib/index.js",
@@ -29,12 +29,12 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.3-alpha.4 <0.3.0-0"
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0-alpha.3",
-    "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.3-alpha.4 <0.3.0-0",
-    "@deepseek-ai/dsh-typert-protocol": ">=0.2.3-alpha.4 <0.3.0-0",
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.1 <0.4.0-0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
@@ -76,22 +76,22 @@
     "url": "git+https://github.com/2768651338/dsh-plugin-manager.git"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0-alpha.3",
-    "@deepseek-ai/cordis-plugin-group": "1.2.0-alpha.3",
-    "@deepseek-ai/cordis-plugin-include": "1.2.0-alpha.3",
-    "@deepseek-ai/cordis-plugin-loader": "1.2.0-alpha.3",
-    "@deepseek-ai/dsh-api-gateway": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-api-remote-access": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-api-remotes": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-app-boot": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-client-locale": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-client-ui-settings": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-client-ui-slots": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-typert-loader": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.3-alpha.4",
-    "@deepseek-ai/dsh-typert-registry": "0.2.3-alpha.4",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/cordis-plugin-group": "1.2.0",
+    "@deepseek-ai/cordis-plugin-include": "1.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
+    "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-api-remote-access": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-loader": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.1",
     "@eslint/js": "^10.0.1",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.2.0",

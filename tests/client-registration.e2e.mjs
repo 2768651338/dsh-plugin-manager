@@ -17,10 +17,10 @@ assert.deepEqual(manifest.dsh.client.inject, [
 ], 'client graph declares package identities instead of service names')
 
 if (typeof boot.evaluatePluginCompatibility === 'function') {
-  for (const version of ['0.2.3-alpha.4', '0.2.3', '0.2.9']) {
+  for (const version of ['0.3.0-rc.1', '0.3.0', '0.3.5']) {
     assert.equal(boot.evaluatePluginCompatibility(manifest, {}, version), undefined, `${version} passes the actual DSH compatibility gate`)
   }
-  for (const version of ['0.2.2', '0.2.3-alpha.3', '0.3.0-rc.1', '0.3.0']) {
+  for (const version of ['0.2.3-alpha.4', '0.2.9', '0.4.0', '0.3.0-rc.0']) {
     assert.ok(boot.evaluatePluginCompatibility(manifest, {}, version), `${version} is outside the declared support range`)
   }
 }

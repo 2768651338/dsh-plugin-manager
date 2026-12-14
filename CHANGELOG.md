@@ -4,6 +4,24 @@ All notable changes to dsh-plugin-manager are documented here.
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-14
+
+### DSH 0.3.0-rc.1 compatibility (2026-12-14)
+
+- Move the development SDK to **0.3.0-rc.1**: Cordis `4.2.0` and the plugins
+  loader/include/group `1.2.0`. `engines.dsh` now requires
+  `>=0.3.0-rc.1 <0.4.0-0`; earlier 0.2.x hosts are no longer claimed.
+- Tighten the peer ranges: `@deepseek-ai/cordis` `~4.2.0`,
+  `@deepseek-ai/dsh-client-ui-primitives` and
+  `@deepseek-ai/dsh-typert-protocol` `>=0.3.0-rc.1 <0.4.0-0`.
+- No business-code changes were required: the `settings.section` owner props,
+  the Typert remote mount and the Loader entry walk are unchanged in
+  0.3.0-rc.1. The diff is the manifest, the lockfile and the compatibility-gate
+  test matrix.
+- The compatibility gate now asserts the real semantics: `0.3.0-rc.1` /
+  `0.3.0` / `0.3.5` pass, while `0.2.3-alpha.4` / `0.2.9` / `0.4.0` /
+  `0.3.0-rc.0` are rejected.
+
 ## [0.10.0] — 2026-12-12
 
 ### DSH 0.2.3-alpha.4 compatibility (2026-12-12)
