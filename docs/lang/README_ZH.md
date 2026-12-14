@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7B68EE.svg)](https://github.com/topics/dsh-plugin)
@@ -28,6 +28,8 @@
 
 ---
 
+> **2026-12-14 · v0.11.0** — 适配 **DSH 0.3.0-rc.1**（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`；Cordis 4.2.0，`@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0，React 19）。无行为改动：双形态 codec 与 `settings.section` 设置入口原样保留，兼容门只接受新范围内的宿主；v0.10.0 是 DSH 0.2.3-alpha.4 的最后一个版本。已在 Windows Edge、隔离的真实 DSH 0.3.0-rc.1 Web UI 实测：234 个插件 / 204 启用加载正常、启停写入落盘、api-limit 停用→启用往返 204→203→204；11 套测试独立通过。未实测打包后的桌面客户端。
+>
 > **2026-10-20 · v0.9.0** — 适配 **DSH 0.2.1-rc.2**：使用包名声明前端依赖，独立行 `dsh-plugin-manager` 和远程命名空间 `dshPluginManager` 保留官方管理器的安装、卸载能力；新版远程接口遵循主机所有者访问限制。更新后重启 DSH 并按 Ctrl+F5。
 >
 > 🆕 **2026-10-01 · v0.7.0** — 适配 **DSH 0.2.0**（以 `0.2.0-rc.2` 包集验证），同时保持 0.1.x 宿主可用：**双形态 codec 工件**同时通过 0.1.x（zod 实例）与 0.2.0（`create()` 工厂）两代 typert 注册校验，端到端测试在 `0.2.0-rc.2` 与 `0.1.5-rc.3` 上**双向全绿**。目录补齐 0.2.0 新增行（dsh-hmr、DeepSeek 模型拆分、官方插件管理器行等），peer 范围扩展到 `0.2.0-rc.0+`。0.2.0 热生效不受影响（dsh-hmr 服务继续监听全局补丁文件）。
@@ -59,8 +61,8 @@
 
 | 项目 | 说明 |
 |------|------|
-| DSH 版本 | **0.2.1-rc.2**，回归覆盖 **0.2.0-rc.2** 与 **0.1.5-rc.3** |
-| 验证范围 | **2026-10-20**，Windows / Node 24：隔离 SDK 构建、主机严格 RPC、真实 SlotRegistry 生命周期；桌面客户端验收需另行进行 |
+| DSH 版本 | **0.3.0-rc.1**（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`）；0.2.x 不再支持，请停留在 v0.10.0（对应 DSH 0.2.3-alpha.4） |
+| 验证范围 | **2026-12-14**，Windows / Node 24：对 0.3.0-rc.1 SDK 完成 typecheck + 构建；11 套测试独立通过（Host RPC、生命周期、网关、视图、编辑、浏览器、集成、补丁行、claims e2e、目录）。隔离真实 Web UI（0.3.0-rc.1 / Edge）：234 个插件（204 启用）加载，14 个接口返回 200，api-limit 停用→203→启用→204，启停写入落盘。**未实测打包后的桌面客户端**。 |
 | 安装机制 | `dsh plugin --profile web add`（bundle 补丁 + 双面行） |
 | 依赖的内置行 | dsh-base + dsh-web-app 自带的 typert-loader / api-gateway / client-modules |
 
@@ -71,7 +73,10 @@
 ## 安装与卸载
 
 ```bash
-# 安装（推荐，与 dsh-navbar 相同的 bundle 机制）
+# 从 npm 安装（当前版本）
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+
+# 从 GitHub 安装（推荐，与 dsh-navbar 相同的 bundle 机制）
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 # 备选：从 zip 包安装（下载 Release 里的 zip），解压到无空格路径后：
@@ -146,7 +151,7 @@ dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 |------|------|------|
 | 主机 | `lib/index.js` | 注册 `dshPluginManager` cordis 服务（Typert 远程）：`list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `previewBackup` / `importBackup` / `quarantineOverrides`。启停用手术式编辑补丁文件——保留注释与 !!js 表达式；所有写文件方法共用一条串行写队列（避免跨操作丢更新），导入拆为「只读预览 + 确认后合并」两步 |
 | 主机 | `lib/typert.host.js` | 导出 `./typert`，由 typert-loader 注册为**严格调用定义**。关键修复：DSH 以 tsx 源码模式启动时，网关与外部插件可能各持一份 typert-protocol，装饰器标记跨实例不可见（症状：所有调用 404）；严格注册走共享注册表声明，绕开模块实例身份问题 |
-| 浏览器 | `lib/client.js` | 经免注入通道 `ctx.get()` 挂载 `dshPluginManager` 远程命名空间（避开自挂载死锁），向 `settings.plugins.tab` 槽位注册「插件管家」标签页 |
+| 浏览器 | `lib/client.js` | 经免注入通道 `ctx.get()` 挂载 `dshPluginManager` 远程命名空间（避开自挂载死锁），向 `settings.section` 槽位注册「插件管家」设置入口 |
 
 > 运行依赖：`@deepseek-ai/cordis` 与 `@deepseek-ai/dsh-typert-protocol` 由 DSH 安装目录的 profiles/node_modules 回退链接提供，无需 pnpm 额外下载。
 
@@ -242,11 +247,11 @@ node tests/claims.e2e.mjs       # 端点声明验证（普通与 tsx 源码启�
 ```
 
 > 测试所用的 DSH 主机包（dsh-app-boot、dsh-typert-*、dsh-api-gateway 等）已在
-> devDependencies 固定为 DSH `0.2.1-rc.2` 版本，所有入口路径通过
+> devDependencies 固定为 DSH `0.3.0-rc.1` 版本，所有入口路径通过
 > `import.meta.resolve` 解析——构建、测试、类型检查都不再依赖本机 DSH 安装。
-> CI 同时覆盖 0.2.1-rc.2（Node 22/24）、0.2.0-rc.2 与 0.1.5-rc.3（Node 24）。
-> 本地回归请使用隔离副本，运行 `node scripts/use-dsh-version.mjs 0.2.0-rc.2`
-> （也可选 `0.1.5-rc.3`），然后执行 `pnpm install --no-frozen-lockfile`、
+> CI 使用冻结锁文件（解析到 0.3.0-rc.1），在 Node 22/24 上运行 lint、typecheck、构建与测试。
+> 本地回归请使用隔离副本，运行 `node scripts/use-dsh-version.mjs <version>`
+> 对 `engines.dsh` 仍声明的版本依次验证，然后执行 `pnpm install --no-frozen-lockfile`、
 > `pnpm build` 和 `pnpm test`。
 
 **贡献**：Fork → 修改 → `pnpm build` → 跑上面的测试 → 向 main 分支提 PR。文档、目录条目、翻译等小型修复无需提前沟通。报 issue 时请附 DSH 版本和标签页里显示的完整错误详情。

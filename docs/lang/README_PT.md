@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.9.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-14 · v0.11.0** — Adaptado ao **DSH 0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0, React 19). Sem mudanças de comportamento: o codec de forma dupla e a entrada `settings.section` continuam; o portão de compatibilidade só aceita hosts dentro do novo intervalo, e a v0.10.0 segue como a última versão para DSH 0.2.3-alpha.4. Validado em uma UI web real e isolada do DSH 0.3.0-rc.1 no Edge/Windows: 234 plugins / 204 ativados carregam, as gravações de ativação são aplicadas e o api-limit faz 204→203→204; as 11 suítes passam. O app de desktop empacotado não foi testado nesta versão.
+>
 > **2026-10-20 · v0.9.0** — Suporte ao **DSH 0.2.1-rc.2**: as dependências do cliente usam nomes de pacotes. A linha `dsh-plugin-manager` e o namespace remoto `dshPluginManager` preservam o gestor oficial. Reinicie o DSH e pressione Ctrl+F5 após atualizar.
 >
 > 🆕 **2026-10-01 · v0.7.0** — Adaptado ao **DSH 0.2.0** (verificado contra `0.2.0-rc.2`) mantendo os hosts 0.1.x funcionando: os artefatos de codec de forma dupla registram-se tanto na cadeia typert 0.1.x (instância zod) quanto na 0.2.0 (fábrica `create()`) — a suíte e2e completa passa tanto em 0.2.0-rc.2 quanto em 0.1.5-rc.3. O catálogo ganhou as linhas do 0.2.0 (`dsh-hmr`, a divisão do LLM da DeepSeek, as linhas do gerenciador de plugins oficial); as faixas de peer foram ampliadas para `0.2.0-rc.0`+. O hot-reload continua funcionando no 0.2.0 (o serviço `dsh-hmr` observa o arquivo de patch global).
@@ -38,6 +40,14 @@
 > 🔧 **v0.2.x** — Corrigidos os erros 404 de endpoints na inicialização via código-fonte tsx (registro estrito `./typert`) e o acesso de injeção do cordis (canal `ctx.get`).
 
 ---
+
+## Compatibilidade
+
+| Item | Valor |
+|------|-------|
+| Versão do DSH | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x não é suportado — fique na v0.10.0 para DSH 0.2.3-alpha.4 e anteriores |
+| Verificação | **2026-12-14**, Windows / Node 24: typecheck + build contra o SDK 0.3.0-rc.1; 11 suítes passam de forma independente (Host RPC, ciclo de vida, gateway, views, edição, navegador, integração, linhas de patch, claims e2e, catálogo). UI web real isolada em 0.3.0-rc.1: 234 plugins (204 ativados) carregam, 14 interfaces retornam 200, api-limit desativar→203→ativar→204, as gravações de ativação são aplicadas. O app de desktop empacotado não foi testado. |
+| Mecanismo de instalação | `dsh plugin --profile web add` (patch de bundle + linha dupla) |
 
 ## Por que ele existe
 
@@ -51,14 +61,17 @@
 ## Instalação
 
 ```bash
-# Opção 1: instalar a partir do GitHub (recomendado, mesmo mecanismo de bundle do dsh-navbar)
+# Opção 1: instalar a partir do npm (versão atual)
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+
+# Opção 2: instalar a partir do GitHub (mesmo mecanismo de bundle do dsh-navbar)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
-# Opção 2: instalar a partir de um zip (baixe na página de Releases)
+# Opção 3: instalar a partir de um zip (baixe na página de Releases)
 # extraia para um caminho sem espaços e execute:
 dsh plugin --profile web add file:/<diretório-extraído>/dsh-plugin-manager
 
-# Opção 3: compilar localmente (clone este repositório)
+# Opção 4: compilar localmente (clone este repositório)
 pnpm build   # tsc + tsdown → lib/index.js (metade host) e lib/client.js (metade navegador)
 dsh plugin --profile web add file:./dsh-plugin-manager
 ```
@@ -83,7 +96,7 @@ dsh plugin --profile web add file:./dsh-plugin-manager
 |--------|---------|-------|
 | Host | `lib/index.js` | Registra o serviço cordis `dshPluginManager` (remoto Typert): `list` / `setEnabled` / `setOverride` / `removeOverride` / `exportBackup` / `importBackup`. Os interruptores usam edição cirúrgica do arquivo de patch — comentários e expressões `!!js` são preservados; o arquivo é relido antes da escrita para mesclar edições concorrentes. |
 | Host | `lib/typert.host.js` | Exporta `./typert`; o typert-loader o registra como **definições de invocação estritas**. Correção crucial: na inicialização via código-fonte tsx, o gateway e um plugin externo podem carregar duas cópias do typert-protocol — os marcadores de decoradores ficam invisíveis entre cópias (sintoma: toda chamada retorna 404). O registro estrito passa pelo registro compartilhado e contorna a identidade de instância do módulo. |
-| Navegador | `lib/client.js` | Monta o namespace remoto `dshPluginManager` pelo canal `ctx.get()` sem injeção (evita um deadlock de automontagem) e registra a aba no slot `settings.plugins.tab`. |
+| Navegador | `lib/client.js` | Monta o namespace remoto `dshPluginManager` pelo canal `ctx.get()` sem injeção (evita um deadlock de automontagem) e registra a entrada no slot `settings.section`. |
 
 > Dependências de execução: `@deepseek-ai/cordis` e `@deepseek-ai/dsh-typert-protocol` são resolvidas pelos links de fallback `profiles/node_modules` do DSH — sem downloads extras do pnpm.
 

@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.10.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7B68EE.svg)](https://github.com/topics/dsh-plugin)
@@ -29,6 +29,16 @@
 
 ---
 
+> **2026-12-14 · v0.11.0** — Adapted to **DSH 0.3.0-rc.1** (`engines.dsh` =
+> `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` /
+> `group` 1.2.0, React 19). No behavior changes: the dual-form codec and the
+> `settings.section` entry carry over. The compatibility gate now accepts hosts
+> inside the new range only, and v0.10.0 stays the last release for DSH
+> 0.2.3-alpha.4. Validated against an isolated real DSH 0.3.0-rc.1 web UI on
+> Windows Edge: 234 plugins / 204 enabled loaded, activation writes landed, and
+> api-limit disable→enable round-tripped 204→203→204. All 11 suites pass; the
+> packaged desktop app was not tested for this release.
+>
 > **2026-12-12 · v0.10.0** — Adapted to **DSH 0.2.3-alpha.4**. The settings
 > entry moved from the removed `settings.plugins.tab` slot to
 > `settings.section`, invocation parameters now carry the `strictCodec` that
@@ -75,8 +85,8 @@
 
 | Item | Value |
 |------|-------|
-| DSH version | **0.2.3-alpha.4** (`engines.dsh` = `>=0.2.3-alpha.4 <0.3.0-0`); 0.2.1 and earlier no longer declared |
-| Verification | **2026-12-12**, Windows / Node 24: typecheck + build against the 0.2.3-alpha.4 SDK, 11 test suites (Host RPC, Gateway path, browser SlotRegistry against the real 0.2.3 renderer). This does not replace a Desktop acceptance check. |
+| DSH version | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x is not supported — stay on v0.10.0 for DSH 0.2.3-alpha.4 and earlier |
+| Verification | **2026-12-14**, Windows / Node 24: typecheck + build against the 0.3.0-rc.1 SDK; 11 suites pass independently (Host RPC, lifecycle, gateway, views, edit, browser, integration, patch rows, claims e2e, catalog). Isolated real Web UI on 0.3.0-rc.1: 234 plugins (204 enabled) load, 14 interfaces return 200, api-limit disable→203→enable→204, activation writes land. The packaged Desktop app was not tested for this release. |
 | Install mechanism | `dsh plugin --profile web add` (bundle patch + dual-face row) |
 | Depends on | typert-loader / api-gateway / client-modules rows shipped in `dsh-base` + `dsh-web-app` |
 
@@ -87,7 +97,10 @@
 ## Install / Uninstall
 
 ```bash
-# Install (recommended, same bundle mechanism as dsh-navbar)
+# Install from npm (current version)
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+
+# Install from GitHub (same bundle mechanism as dsh-navbar)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
 
 # Alternative: install from a zip (download from the Release page), unzip to a path without spaces, then:
@@ -272,7 +285,7 @@ node tests/host-gateway.e2e.mjs # host gateway end-to-end (incl. override-file c
 node tests/claims.e2e.mjs       # endpoint claims under plain-node and tsx source launch
 ```
 
-CI runs `lint` + `typecheck` + `build` + `test` on Node 22/24 against DSH 0.2.3-alpha.4. The client registration suite executes the built closure factory against the actual 0.2.3 renderer SlotRegistry (whose Slots runtime is itself a classic browser artifact), including late `settings.section` declaration, section ordering, reload and disposal.
+CI installs with the frozen lockfile (resolving DSH 0.3.0-rc.1) and runs `lint` + `typecheck` + `build` + `test` on Node 22/24. The client registration suite executes the built closure factory against the actual 0.3.0 renderer SlotRegistry (whose Slots runtime is itself a classic browser artifact), including late `settings.section` declaration, section ordering, reload and disposal.
 
 > Artifact shape note: the two hand-written typert artifacts (`src/client/remote.ts`,
 > `src/typert-host.ts`) keep their generator-aligned descriptor shapes but share one
@@ -281,7 +294,7 @@ CI runs `lint` + `typecheck` + `build` + `test` on Node 22/24 against DSH 0.2.3-
 > the schemas back out.
 
 > The DSH host packages the tests boot against (`dsh-app-boot`, `dsh-typert-*`,
-> `dsh-api-gateway`, …) are pinned devDependencies at the DSH `0.2.3-alpha.4`
+> `dsh-api-gateway`, …) are pinned devDependencies at the DSH `0.3.0-rc.1`
 > versions, and every entry path is resolved via `import.meta.resolve` — no
 > local DSH installation is needed to build, test, or typecheck. The dual-form
 > codec artifacts are regression-verified in isolated checkouts with
