@@ -129,6 +129,36 @@ dsh plugin --profile web add file:./txc2768651338-dsh-plugin-manager-0.12.0.tgz
   `cordis-diff/`、`e2e/`（探针脚本、输出文本、截图）、`home/`（隔离 DSH_HOME、profile 与
   node_modules）、`tmp/`、`pnpm-cache/`、`pkg/`、`dist/`、`iso-web/`、`logs/` 及
   `dump-web*.yml/.err`。
-- 已核实残留：该目录仅剩最终交付物 `txc2768651338-dsh-plugin-manager-0.12.0.tgz`
-  （156,143 B，SHA-256 `1192afec…316ce`）；隔离 Web 服务端口 50213 已不再监听；
-  用户 live profile 未被修改；未发现需要保留或误删的源码、测试脚本或用户文件。
+- 已核实残留：清理时该目录仅剩最终交付物
+  `txc2768651338-dsh-plugin-manager-0.12.0.tgz`（156,143 B，SHA-256 `1192afec…316ce`）；
+  隔离 Web 服务端口 50213 已不再监听；用户 live profile 未被修改；未发现需要保留或误删的
+  源码、测试脚本或用户文件。后续发布阶段新增的本地交付附件见第 7 节。
+
+## 7. 发布与归档核验（2026-12-30）
+
+- `main` 提交 `ccd66594178a49bc904f6ac1e0e4205e44d3f0b6` 已推送；GitHub API 与
+  `git ls-remote` 读回远端分支 SHA 一致。
+- 附注标签 `v0.12.0`（标签对象 `3fe1bfcf929201db01ff3de99a305ef5791df740`）已推送；剥离后
+  指向发布提交 `ccd6659…`。
+- GitHub Release `v0.12.0` 已创建并发布为 Latest：
+  https://github.com/2768651338/dsh-plugin-manager/releases/tag/v0.12.0
+  `isDraft=false`、`isPrerelease=false`、`publishedAt=2026-12-30T15:01:06Z`，
+  `targetCommitish=ccd66594178a49bc904f6ac1e0e4205e44d3f0b6`。
+- 附件发布前核验：草稿阶段下载三个附件到独立目录，执行 `sha256sum -c SHA256SUMS.txt`
+  通过。发布后逐个读回资产记录，`state=uploaded`、字节数与 `sha256:` 摘要均与本地一致：
+  - `txc2768651338-dsh-plugin-manager-0.12.0.tgz`：资产 ID `972317753`，156,143 B，
+    `sha256:1192afec6634ac7fc7e87e59f2311f0b45f39adeef47f232c4dc7a8163b316ce`
+  - `dsh-plugin-manager-v0.12.0.zip`：资产 ID `972317763`，695,021 B，
+    `sha256:c9ec7ec356f525473d60dca47625cab4bd565830f13b1627c9bab03cdd97095b`
+  - `SHA256SUMS.txt`：资产 ID `972317767`，207 B，
+    `sha256:85dedf632601248cdfc39b86e60d7d654235262b4d019807a10a79a74b1f1ae1`
+- 公开 HTTPS 复算：Release 下载 URL 取回的 TGZ / ZIP / SHA256SUMS.txt 的 SHA-256 分别与上列
+  三个摘要一致。
+- npm：未发布 0.12.0。`npm whoami` 与只读 `/-/whoami` 均返回 401；
+  `npm publish --ignore-scripts --access public` 被 registry 以 E404 拒绝；
+  尝试后 `npm view @txc2768651338/dsh-plugin-manager version` 仍为 `0.11.0`。
+  阻塞原因：本机 npm 凭据已失效，需账号持有人重新 `npm login` / 更换 token 后重跑发布。
+- 发布阶段清理：已删除临时目录 `npm-tmp/`、`verify-download/` 及 `release-notes-v0.12.0.md`；
+  `E:\dsh\Workspace\plugin-manager-040` 最终保留三个交付附件
+  `txc2768651338-dsh-plugin-manager-0.12.0.tgz`、`dsh-plugin-manager-v0.12.0.zip`、
+  `SHA256SUMS.txt`（本地 `sha256sum -c` 通过），未误删其它任务或用户文件。
