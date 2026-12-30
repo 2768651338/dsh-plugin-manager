@@ -157,7 +157,8 @@ dsh plugin --profile web add file:./txc2768651338-dsh-plugin-manager-0.12.0.tgz
 - npm：已发布 `@txc2768651338/dsh-plugin-manager@0.12.0`。此前旧 token 的 401 已由账号
   持有人重新 `npm login` 解决；发布后进入 npm 自动审核暂存，期间重复发布返回 E409
   （`Cannot publish over previously staged version "0.12.0"`），未重复提交；审核放行后于
-  `2026-12-30T15:50:19Z` 自动上线。读回 `dist-tags.latest = 0.12.0`，
+  `2026-12-30T15:50:09.107Z` 自动上线（registry `time["0.12.0"]`，本地于 15:50:19Z
+  首次读回 200）。读回 `dist-tags.latest = 0.12.0`，
   `dist.fileCount = 7`，`dist.unpackedSize = 642033`，
   `dist.integrity = sha512-LWqT5/veaOGYJP95CCt19WzGJGar8y6pC9PwVIVdRbyct/ccHAzPhfQik6foWoJ6bu0vdwVTH3hz0dQB9xskmQ==`。
 - npm tarball 公开下载地址返回 200（155,706 B，SHA-256
@@ -172,8 +173,9 @@ dsh plugin --profile web add file:./txc2768651338-dsh-plugin-manager-0.12.0.tgz
   （7.7 s；profile `dependencies` 为 `0.12.0`，bundles 追加本插件；`node_modules` 内
   `package.json` 版本 0.12.0）；隔离 `dsh web --no-open --port 0` 起服成功，
   无 token 请求 `/` 返回 401，带页面 token 请求返回 303。
-- 说明：npm registry 中 `dist-tags.latest=0.12.0` 与公开 tarball 的可用性在 15:50:19Z
-  元数据出现后约 30 秒内逐步传播到位；等待期间未将暂存期内 409 判定为发布失败。
+- 说明：npm registry 记录的 `time["0.12.0"]` 为 15:50:09.107Z；本地于 15:50:19Z 首次读回
+  version 元数据（HTTP 200），公开 tarball 于 15:51:40Z 可下载；等待期间未将暂存期内 409
+  判定为发布失败，也未重复发布。
 - 发布阶段清理：已删除临时目录 `npm-tmp/`、`npm-verify/`、`npm-smoke/`、`verify-download/`
   及 `release-notes-v0.12.0.md`；
   `E:\dsh\Workspace\plugin-manager-040` 最终保留三个交付附件
