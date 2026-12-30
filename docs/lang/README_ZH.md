@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7B68EE.svg)](https://github.com/topics/dsh-plugin)
@@ -28,6 +28,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — 适配 **DSH 0.4.0-rc.2**（`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`；Cordis 4.3.0，`@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0，React 19）。客户端远程命名空间读取迁移为 Cordis 0.4 的冒号键 `remote:<namespace>`（`remote:dshPluginManager`），设置入口仍为 `settings.section`。已在 Windows Edge、隔离的真实 DSH 0.4.0-rc.2 Web UI 实测：248 个插件 / 221 启用加载正常，启停与备注写入落盘并热生效；11 套测试独立通过。未实测打包后的桌面客户端。
+>
 > **2026-12-14 · v0.11.0** — 适配 **DSH 0.3.0-rc.1**（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`；Cordis 4.2.0，`@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0，React 19）。无行为改动：双形态 codec 与 `settings.section` 设置入口原样保留，兼容门只接受新范围内的宿主；v0.10.0 是 DSH 0.2.3-alpha.4 的最后一个版本。已在 Windows Edge、隔离的真实 DSH 0.3.0-rc.1 Web UI 实测：234 个插件 / 204 启用加载正常、启停写入落盘、api-limit 停用→启用往返 204→203→204；11 套测试独立通过。未实测打包后的桌面客户端。
 >
 > **2026-10-20 · v0.9.0** — 适配 **DSH 0.2.1-rc.2**：使用包名声明前端依赖，独立行 `dsh-plugin-manager` 和远程命名空间 `dshPluginManager` 保留官方管理器的安装、卸载能力；新版远程接口遵循主机所有者访问限制。更新后重启 DSH 并按 Ctrl+F5。
@@ -61,8 +63,8 @@
 
 | 项目 | 说明 |
 |------|------|
-| DSH 版本 | **0.3.0-rc.1**（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`）；0.2.x 不再支持，请停留在 v0.10.0（对应 DSH 0.2.3-alpha.4） |
-| 验证范围 | **2026-12-14**，Windows / Node 24：对 0.3.0-rc.1 SDK 完成 typecheck + 构建；11 套测试独立通过（Host RPC、生命周期、网关、视图、编辑、浏览器、集成、补丁行、claims e2e、目录）。隔离真实 Web UI（0.3.0-rc.1 / Edge）：234 个插件（204 启用）加载，14 个接口返回 200，api-limit 停用→203→启用→204，启停写入落盘。**未实测打包后的桌面客户端**。 |
+| DSH 版本 | **0.4.0-rc.2**（`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`）；0.3.x 不再支持，请停留在 v0.11.0（对应 DSH 0.3.0-rc.1） |
+| 验证范围 | **2026-12-30**，Windows / Node 24：对 0.4.0-rc.2 SDK 完成 typecheck + 构建；11 套测试独立通过（Host RPC、生命周期、网关、视图、编辑、浏览器、集成、补丁行、claims e2e、目录）。隔离真实 Web UI（0.4.0-rc.2 / Edge）：248 个插件（221 启用）加载，`/api/dshPluginManager/list` 返回 200，api-limit 停用→启用往返 221→220→221 并热生效，备注编辑/恢复写入 catalog.json，控制台无报错。**未实测打包后的桌面客户端**。 |
 | 安装机制 | `dsh plugin --profile web add`（bundle 补丁 + 双面行） |
 | 依赖的内置行 | dsh-base + dsh-web-app 自带的 typert-loader / api-gateway / client-modules |
 
@@ -74,7 +76,7 @@
 
 ```bash
 # 从 npm 安装（当前版本）
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # 从 GitHub 安装（推荐，与 dsh-navbar 相同的 bundle 机制）
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
@@ -247,9 +249,9 @@ node tests/claims.e2e.mjs       # 端点声明验证（普通与 tsx 源码启�
 ```
 
 > 测试所用的 DSH 主机包（dsh-app-boot、dsh-typert-*、dsh-api-gateway 等）已在
-> devDependencies 固定为 DSH `0.3.0-rc.1` 版本，所有入口路径通过
+> devDependencies 固定为 DSH `0.4.0-rc.2` 版本，所有入口路径通过
 > `import.meta.resolve` 解析——构建、测试、类型检查都不再依赖本机 DSH 安装。
-> CI 使用冻结锁文件（解析到 0.3.0-rc.1），在 Node 22/24 上运行 lint、typecheck、构建与测试。
+> CI 使用冻结锁文件（解析到 0.4.0-rc.2），在 Node 22/24 上运行 lint、typecheck、构建与测试。
 > 本地回归请使用隔离副本，运行 `node scripts/use-dsh-version.mjs <version>`
 > 对 `engines.dsh` 仍声明的版本依次验证，然后执行 `pnpm install --no-frozen-lockfile`、
 > `pnpm build` 和 `pnpm test`。

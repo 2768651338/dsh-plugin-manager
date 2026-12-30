@@ -13,12 +13,12 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          # tsdown 0.22 要求 node ^22.18 || >=24.11；DSH 0.2.3 自身要求 node ^24.22.3 || >=26.13.1。
+          # tsdown 0.22 要求 node ^22.18 || >=24.11；DSH 0.4.0-rc.2 自身要求 node ^24.22.3 || >=26.13.1。
           node-version: 24
           cache: pnpm
-      # package.json 与 lockfile 已固定到 DSH 0.2.3-alpha.4（engines.dsh >=0.2.3-alpha.4）。
+      # package.json 与 lockfile 已固定到 DSH 0.4.0-rc.2（engines.dsh >=0.4.0-rc.2）。
       # 需要验证旧 SDK 时改用 scripts/use-dsh-version.mjs 再 --no-frozen-lockfile，例如：
-      #   node scripts/use-dsh-version.mjs 0.2.1-rc.2 && pnpm install --no-frozen-lockfile
+      #   node scripts/use-dsh-version.mjs 0.4.0-rc.2 && pnpm install --no-frozen-lockfile
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck

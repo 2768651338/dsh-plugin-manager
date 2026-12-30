@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — Adaptado ao **DSH 0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`; Cordis 4.3.0, `@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0, React 19). O cliente agora resolve o namespace remoto pela chave com dois-pontos do Cordis 0.4 (`remote:<namespace>` / `remote:dshPluginManager`); a entrada de configurações segue em `settings.section`. Validado em uma UI web real e isolada do DSH 0.4.0-rc.2 no Edge/Windows: 248 plugins / 221 ativados carregam, ativações e notas são gravadas e recarregadas a quente; as 11 suítes passam. O app de desktop empacotado não foi testado nesta versão.
+>
 > **2026-12-14 · v0.11.0** — Adaptado ao **DSH 0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0, React 19). Sem mudanças de comportamento: o codec de forma dupla e a entrada `settings.section` continuam; o portão de compatibilidade só aceita hosts dentro do novo intervalo, e a v0.10.0 segue como a última versão para DSH 0.2.3-alpha.4. Validado em uma UI web real e isolada do DSH 0.3.0-rc.1 no Edge/Windows: 234 plugins / 204 ativados carregam, as gravações de ativação são aplicadas e o api-limit faz 204→203→204; as 11 suítes passam. O app de desktop empacotado não foi testado nesta versão.
 >
 > **2026-10-20 · v0.9.0** — Suporte ao **DSH 0.2.1-rc.2**: as dependências do cliente usam nomes de pacotes. A linha `dsh-plugin-manager` e o namespace remoto `dshPluginManager` preservam o gestor oficial. Reinicie o DSH e pressione Ctrl+F5 após atualizar.
@@ -45,8 +47,8 @@
 
 | Item | Valor |
 |------|-------|
-| Versão do DSH | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x não é suportado — fique na v0.10.0 para DSH 0.2.3-alpha.4 e anteriores |
-| Verificação | **2026-12-14**, Windows / Node 24: typecheck + build contra o SDK 0.3.0-rc.1; 11 suítes passam de forma independente (Host RPC, ciclo de vida, gateway, views, edição, navegador, integração, linhas de patch, claims e2e, catálogo). UI web real isolada em 0.3.0-rc.1: 234 plugins (204 ativados) carregam, 14 interfaces retornam 200, api-limit desativar→203→ativar→204, as gravações de ativação são aplicadas. O app de desktop empacotado não foi testado. |
+| Versão do DSH | **0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`); 0.3.x não é suportado — fique na v0.11.0 para DSH 0.3.0-rc.1 |
+| Verificação | **2026-12-30**, Windows / Node 24: typecheck + build contra o SDK 0.4.0-rc.2; 11 suítes passam de forma independente (Host RPC, ciclo de vida, gateway, views, edição, navegador, integração, linhas de patch, claims e2e, catálogo). UI web real isolada em 0.4.0-rc.2: 248 plugins (221 ativados) carregam, `/api/dshPluginManager/list` retorna 200, api-limit desativar→220→ativar→221 com hot-reload, edição/restauração de notas grava catalog.json, console limpo. O app de desktop empacotado não foi testado. |
 | Mecanismo de instalação | `dsh plugin --profile web add` (patch de bundle + linha dupla) |
 
 ## Por que ele existe
@@ -62,7 +64,7 @@
 
 ```bash
 # Opção 1: instalar a partir do npm (versão atual)
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # Opção 2: instalar a partir do GitHub (mesmo mecanismo de bundle do dsh-navbar)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main

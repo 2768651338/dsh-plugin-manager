@@ -4,9 +4,11 @@
  * 0.2.3 起设置区改为「分区导航」模型：旧的 settings.plugins.tab 标签栏被移除，
  * 官方把插件管理搬进侧栏 Plugins 面板；第三方插件改用自己的 settings.section
  * 条目进入设置页（owner props 只有 `{ close }`，页面内容仍由插件自绘）。
+ * 0.4.0 起 Cordis 关联服务键名统一为 `remote:<namespace>`（旧 `remote.<namespace>`
+ * 仅保留过渡兼容），因此免注入读取也改用冒号键名。
  *
  * 关键点：
- * - 不在 dsh.client.inject 里声明 'remote.dshPluginManager'（挂载发生在 apply 内，
+ * - 不在 dsh.client.inject 里声明 'remote:dshPluginManager'（挂载发生在 apply 内，
  *   注入会导致自身 fiber 永久 pending）——先 $mount 再通过 ctx.get() 取命名空间。
  * - $mount 的 Promise 立刻挂到 ctx.effect 的清理函数上：插件在挂载完成前卸载也能释放。
  * - 设置分区注册在挂载完成后进行；槽位由 ui-settings 声明，late declare 时自动补登记。
@@ -54,11 +56,11 @@ export async function apply(ctx: ClientContext): Promise<void> {
   const localeLang = (): 'zh' | 'en' => (ctx.locale.getLocale().active.startsWith('zh') ? 'zh' : 'en')
 
   // 2) 注入面：解包 RemoteResult，抛错给界面层处理。
-  // 不能把 remote.dshPluginManager 写进 inject（挂载发生在 apply 内，注入会让自身 fiber 永久 pending），
+  // 不能把 remote:dshPluginManager 写进 inject（挂载发生在 apply 内，注入会让自身 fiber 永久 pending），
   // 也不能做 ctx.remote.dshPluginManager 属性访问（cordis 要求注入）；
-  // 用免注入通道 ctx.get() 在挂载完成后取命名空间服务。
+  // 用免注入通道 ctx.get('remote:<namespace>') 在挂载完成后取命名空间服务。
   type PluginManagerRemote = TypertRemoteNamespaceMap['dshPluginManager']
-  const namespace = (): PluginManagerRemote => ctx.get('remote.dshPluginManager') as PluginManagerRemote
+  const namespace = (): PluginManagerRemote => ctx.get('remote:dshPluginManager') as PluginManagerRemote
 
   const list: PluginManagerTabInjected['list'] = async () => {
     const result: RemoteResult<PluginManagerSnapshot> = await namespace().list()

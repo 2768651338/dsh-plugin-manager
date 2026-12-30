@@ -2,10 +2,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const sets = {
-  '0.1.5-rc.3': { cordis: '4.0.2', group: '1.0.2', include: '1.0.7', loader: '1.0.3' },
-  '0.2.0-rc.2': { cordis: '4.0.4', group: '1.0.4', include: '1.0.9', loader: '1.0.5' },
-  '0.2.1-rc.2': { cordis: '4.0.5', group: '1.0.5', include: '1.0.10', loader: '1.0.6' },
-  '0.2.3-alpha.4': { cordis: '4.2.0-alpha.3', group: '1.2.0-alpha.3', include: '1.2.0-alpha.3', loader: '1.2.0-alpha.3' },
+  '0.3.0-rc.1': { cordis: '4.2.0', group: '1.2.0', include: '1.2.0', loader: '1.2.0' },
+  '0.4.0-rc.2': { cordis: '4.3.0', group: '1.3.0', include: '1.3.0', loader: '1.3.0' },
 }
 const version = process.argv[2]
 if (!Object.hasOwn(sets, version)) throw new Error(`Choose a supported DSH SDK: ${Object.keys(sets).join(', ')}`)
@@ -15,8 +13,8 @@ const deps = manifest.devDependencies
 for (const name of Object.keys(deps)) {
   if (name.startsWith('@deepseek-ai/dsh-')) deps[name] = version
 }
-// `@deepseek-ai/dsh-api-remote-access` shipped from 0.2.1 on; earlier sets do not have it.
-const hasRemoteAccess = version === '0.2.1-rc.2' || version === '0.2.3-alpha.4'
+// `@deepseek-ai/dsh-api-remote-access` is part of both supported SDK lines above.
+const hasRemoteAccess = Object.hasOwn(sets, version)
 if (hasRemoteAccess) deps['@deepseek-ai/dsh-api-remote-access'] = version
 else delete deps['@deepseek-ai/dsh-api-remote-access']
 const pins = sets[version]

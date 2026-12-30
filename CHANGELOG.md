@@ -4,6 +4,32 @@ All notable changes to dsh-plugin-manager are documented here.
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-30
+
+### DSH 0.4.0-rc.2 compatibility (2026-12-30)
+
+- Move the development SDK to **0.4.0-rc.2**: Cordis `4.3.0`, plugins
+  loader/include/group `1.3.0`, zod `4.6.6`. `engines.dsh` now requires
+  `>=0.4.0-rc.2 <0.5.0-0`; earlier 0.3.x hosts are no longer claimed.
+- Tighten the peer ranges: `@deepseek-ai/cordis` `~4.3.0`,
+  `@deepseek-ai/dsh-client-ui-primitives` and
+  `@deepseek-ai/dsh-typert-protocol` `>=0.4.0-rc.2 <0.5.0-0`.
+- Migrate the client's Remote-namespace lookup to Cordis 0.4's
+  colon-associated service key: `ctx.get('remote:dshPluginManager')` replaces
+  the legacy dot spelling (which 0.4 only normalizes as a silent transition
+  alias). The `ctx.remote.$mount` call, the `settings.section` entry and the
+  typert artifacts stay unchanged.
+- The compatibility gate asserts the new semantics: `0.4.0-rc.2` / `0.4.0` /
+  `0.4.5` pass, while `0.3.0-rc.1` / `0.3.0` / `0.3.5` / `0.4.0-rc.1` /
+  `0.5.0` are rejected.
+- Verified against an isolated real DSH 0.4.0-rc.2 web UI on Windows Edge:
+  `POST /api/dshPluginManager/list` returns 200 and the panel shows 248
+  plugins / 221 enabled; api-limit disable→enable lands
+  `disabled: true` / `disabled: false` in the global patch and hot-reloads
+  221→220→221; note edit and restore-default write `catalog.json`; the
+  browser console stays clean. All 11 SDK suites pass; the packaged desktop
+  app was not tested for this release.
+
 ## [0.11.0] — 2026-12-14
 
 ### DSH 0.3.0-rc.1 compatibility (2026-12-14)

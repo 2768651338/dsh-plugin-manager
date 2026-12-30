@@ -17,10 +17,10 @@ assert.deepEqual(manifest.dsh.client.inject, [
 ], 'client graph declares package identities instead of service names')
 
 if (typeof boot.evaluatePluginCompatibility === 'function') {
-  for (const version of ['0.3.0-rc.1', '0.3.0', '0.3.5']) {
+  for (const version of ['0.4.0-rc.2', '0.4.0', '0.4.5']) {
     assert.equal(boot.evaluatePluginCompatibility(manifest, {}, version), undefined, `${version} passes the actual DSH compatibility gate`)
   }
-  for (const version of ['0.2.3-alpha.4', '0.2.9', '0.4.0', '0.3.0-rc.0']) {
+  for (const version of ['0.3.0-rc.1', '0.3.0', '0.3.5', '0.4.0-rc.1', '0.5.0']) {
     assert.ok(boot.evaluatePluginCompatibility(manifest, {}, version), `${version} is outside the declared support range`)
   }
 }
@@ -59,7 +59,7 @@ let activeLocale = 'zh-CN'
 let remoteError = false
 const snapshot = { entryCount: 0, entries: [] }
 const official = { listPlugins: () => ['official'] }
-ctx.provide('remote.pluginManager', official)
+ctx.provide('remote:pluginManager', official)
 ctx.provide('locale', {
   register() { dictionaries++; return () => { dictionaries-- } },
   bind() { return key => key === 'tab' ? 'Plugin Manager' : key },
@@ -68,11 +68,11 @@ ctx.provide('locale', {
 ctx.provide('remote', {
   async $mount(artifact) {
     assert.ok(artifact.descriptors.every(d => d.namespace === 'dshPluginManager' && d.service === 'dshPluginManager'))
-    assert.ok(artifact.descriptors.every(d => d.parameters.every(p => p.codec?.mode === 'strict' && p.strictCodec?.mode === 'strict')), '0.2.3 client mount builds strict inputs from parameter.strictCodec')
+    assert.ok(artifact.descriptors.every(d => d.parameters.every(p => p.codec?.mode === 'strict' && p.strictCodec?.mode === 'strict')), 'client mount builds strict inputs from parameter.strictCodec')
     const namespace = Object.fromEntries(artifact.descriptors.map(d => [d.method, async () => (
       remoteError ? { ok: false, error: { code: 'transport', message: 'offline' } } : { ok: true, value: snapshot }
     )]))
-    const dispose = ctx.provide('remote.dshPluginManager', namespace)
+    const dispose = ctx.provide('remote:dshPluginManager', namespace)
     mounted = true
     return () => { remoteDisposed = true; dispose() }
   },
@@ -82,8 +82,9 @@ try {
   await ctx.plugin(SlotRegistry)
   const fiber = await ctx.plugin(client)
   assert.ok(mounted, 'remote namespace mounted during plugin activation')
+  assert.ok(ctx.get('remote:dshPluginManager'), '0.4.0 associated service key remote:<namespace> resolves the mounted namespace')
   assert.equal(dictionaries, 1)
-  assert.equal(ctx.get('remote.pluginManager'), official, 'official remote namespace preserved')
+  assert.equal(ctx.get('remote:pluginManager'), official, 'official remote namespace preserved')
   assert.equal(ctx.get('slots').entries('settings.section').length, 0, 'wait for settings slot declaration')
 
   const declareTab = () => ctx.get('slots').register({
@@ -111,7 +112,7 @@ try {
   assert.equal(remoteDisposed, true, 'plugin unload releases remote mount')
   assert.equal(dictionaries, 0, 'plugin unload releases locale dictionaries')
   assert.equal(ctx.get('slots').entries('settings.section').length, 0, 'plugin unload removes its section')
-  assert.equal(ctx.get('remote.pluginManager'), official)
+  assert.equal(ctx.get('remote:pluginManager'), official)
   disposeTab()
   console.log('CLIENT REGISTRATION E2E: package graph, official coexistence, late slot, reload, errors and disposal PASS')
 } finally {

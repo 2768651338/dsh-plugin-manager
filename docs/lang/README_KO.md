@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — **DSH 0.4.0-rc.2** 대응 (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`; Cordis 4.3.0, `@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0, React 19). 클라이언트의 Remote 네임스페이스 조회를 Cordis 0.4의 콜론 키 `remote:<namespace>`(`remote:dshPluginManager`)로 옮겼으며 설정 진입점은 `settings.section` 그대로입니다. Windows Edge의 격리된 실제 DSH 0.4.0-rc.2 Web UI에서 검증: 248개 플러그인 / 221개 활성 로드, 활성화·메모 쓰기 반영 및 핫 리로드, 11개 스위트 모두 통과. 패키징된 데스크톱 앱은 이번 버전에서 테스트하지 않았습니다.
+>
 > **2026-12-14 · v0.11.0** — **DSH 0.3.0-rc.1** 대응 (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0, React 19). 동작 변경 없음: 듀얼 폼 codec과 `settings.section` 진입점을 그대로 유지하고, 호환성 게이트는 새 범위의 호스트만 허용합니다. v0.10.0은 DSH 0.2.3-alpha.4의 마지막 버전입니다. Windows Edge의 격리된 실제 DSH 0.3.0-rc.1 Web UI에서 검증: 234개 플러그인 / 204개 활성 로드, 활성화 쓰기 반영, api-limit 204→203→204 왕복, 11개 스위트 모두 통과. 패키징된 데스크톱 앱은 이번 버전에서 테스트하지 않았습니다.
 >
 > **2026-10-20 · v0.9.0** — **DSH 0.2.1-rc.2** 지원. 클라이언트 의존성은 패키지 이름으로 선언합니다. 독립 행 `dsh-plugin-manager`와 Remote 네임스페이스 `dshPluginManager`를 사용해 공식 관리자를 유지합니다. 업데이트 후 DSH를 다시 시작하고 Ctrl+F5를 누르세요.
@@ -45,8 +47,8 @@
 
 | 항목 | 값 |
 |------|-----|
-| DSH 버전 | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x는 지원하지 않음 — DSH 0.2.3-alpha.4 이하는 v0.10.0에 머무르세요 |
-| 검증 | **2026-12-14**, Windows / Node 24: 0.3.0-rc.1 SDK로 typecheck + 빌드; 11개 스위트 독립 통과(Host RPC, 라이프사이클, 게이트웨이, 뷰, 편집, 브라우저, 통합, 패치 행, claims e2e, 카탈로그). 격리된 실제 Web UI(0.3.0-rc.1): 234개 플러그인(204개 활성) 로드, 14개 인터페이스 200 응답, api-limit 비활성→203→활성→204, 활성화 쓰기 반영. 패키징된 데스크톱 앱은 테스트하지 않았습니다. |
+| DSH 버전 | **0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`); 0.3.x는 지원하지 않음 — DSH 0.3.0-rc.1은 v0.11.0에 머무르세요 |
+| 검증 | **2026-12-30**, Windows / Node 24: 0.4.0-rc.2 SDK로 typecheck + 빌드; 11개 스위트 독립 통과(Host RPC, 라이프사이클, 게이트웨이, 뷰, 편집, 브라우저, 통합, 패치 행, claims e2e, 카탈로그). 격리된 실제 Web UI(0.4.0-rc.2): 248개 플러그인(221개 활성) 로드, `/api/dshPluginManager/list` 200 응답, api-limit 비활성→220→활성→221 핫 리로드, 메모 편집/복원이 catalog.json에 반영, 콘솔 깨끗함. 패키징된 데스크톱 앱은 테스트하지 않았습니다. |
 | 설치 방식 | `dsh plugin --profile web add` (번들 패치 + 이중 행) |
 
 ## 왜 필요한가
@@ -62,7 +64,7 @@
 
 ```bash
 # 방법 1: npm에서 설치(현재 버전)
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # 방법 2: GitHub에서 설치(dsh-navbar와 동일한 번들 메커니즘)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main

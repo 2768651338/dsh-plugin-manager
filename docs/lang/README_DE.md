@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — Angepasst an **DSH 0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`; Cordis 4.3.0, `@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0, React 19). Die Client-Auflösung des Remote-Namespace nutzt jetzt den Doppelpunkt-Schlüssel von Cordis 0.4 (`remote:<namespace>` / `remote:dshPluginManager`); der Einstieg bleibt `settings.section`. Geprüft in isolierter echter DSH-0.4.0-rc.2-Web-UI unter Windows Edge: 248 Plugins / 221 aktiviert, Schalt- und Notizschreibvorgänge gelandet und heiß nachgeladen; alle 11 Suiten bestehen. Die paketierte Desktop-App wurde nicht getestet.
+>
 > **2026-12-14 · v0.11.0** — Angepasst an **DSH 0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0, React 19). Keine Verhaltensänderungen: dualer Codec und `settings.section` bleiben; das Kompatibilitäts-Gate akzeptiert nur Hosts im neuen Bereich, v0.10.0 bleibt die letzte Version für DSH 0.2.3-alpha.4. Geprüft in isolierter echter DSH-0.3.0-rc.1-Web-UI unter Windows Edge: 234 Plugins / 204 aktiviert, Schreibvorgänge landen, api-limit 204→203→204; alle 11 Suiten bestehen. Die paketierte Desktop-App wurde nicht getestet.
 >
 > **2026-10-20 · v0.9.0** — Unterstützung für **DSH 0.2.1-rc.2**: Client-Abhängigkeiten verwenden Paketnamen. Die eigene Zeile `dsh-plugin-manager` und der Remote-Namespace `dshPluginManager` erhalten den offiziellen Manager. Nach dem Update DSH neu starten und Ctrl+F5 drücken.
@@ -45,8 +47,8 @@
 
 | Element | Wert |
 |---------|------|
-| DSH-Version | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x wird nicht unterstützt — für DSH 0.2.3-alpha.4 und früher bei v0.10.0 bleiben |
-| Verifikation | **2026-12-14**, Windows / Node 24: typecheck + Build gegen das 0.3.0-rc.1-SDK; 11 Suiten bestehen unabhängig (Host-RPC, Lifecycle, Gateway, Views, Edit, Browser, Integration, Patch-Zeilen, Claims-e2e, Katalog). Isolierte echte Web-UI auf 0.3.0-rc.1: 234 Plugins (204 aktiviert) laden, 14 Schnittstellen liefern 200, api-limit deaktivieren→203→aktivieren→204, Aktivierungsschreibungen landen. Die paketierte Desktop-App wurde nicht getestet. |
+| DSH-Version | **0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`); 0.3.x wird nicht unterstützt — für DSH 0.3.0-rc.1 bei v0.11.0 bleiben |
+| Verifikation | **2026-12-30**, Windows / Node 24: typecheck + Build gegen das 0.4.0-rc.2-SDK; 11 Suiten bestehen unabhängig (Host-RPC, Lifecycle, Gateway, Views, Edit, Browser, Integration, Patch-Zeilen, Claims-e2e, Katalog). Isolierte echte Web-UI auf 0.4.0-rc.2: 248 Plugins (221 aktiviert) laden, `/api/dshPluginManager/list` liefert 200, api-limit deaktivieren→220→aktivieren→221 mit Hot-Reload, Notizbearbeitung/-wiederherstellung landet in catalog.json, Konsole sauber. Die paketierte Desktop-App wurde nicht getestet. |
 | Installationsmechanismus | `dsh plugin --profile web add` (Bundle-Patch + Doppel-Zeile) |
 
 ## Warum es das gibt
@@ -62,7 +64,7 @@
 
 ```bash
 # Option 1: Installation von npm (aktuelle Version)
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # Option 2: Installation von GitHub (gleicher Bundle-Mechanismus wie dsh-navbar)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main

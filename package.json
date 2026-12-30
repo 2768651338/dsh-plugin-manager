@@ -1,7 +1,7 @@
 {
   "name": "@txc2768651338/dsh-plugin-manager",
   "description": "插件管家——图形化插件管理：中文名与用途说明目录 + 一键启停（写入全局 cordis.patch.yml，实时热生效）",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
   "main": "lib/index.js",
@@ -29,12 +29,12 @@
     }
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+    "dsh": ">=0.4.0-rc.2 <0.5.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-client-ui-primitives": ">=0.3.0-rc.1 <0.4.0-0",
-    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.4.0-rc.2 <0.5.0-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.4.0-rc.2 <0.5.0-0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
@@ -76,22 +76,22 @@
     "url": "git+https://github.com/2768651338/dsh-plugin-manager.git"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/cordis-plugin-group": "1.2.0",
-    "@deepseek-ai/cordis-plugin-include": "1.2.0",
-    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
-    "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-api-remote-access": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-loader": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.1",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/cordis-plugin-group": "1.3.0",
+    "@deepseek-ai/cordis-plugin-include": "1.3.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.3.0",
+    "@deepseek-ai/dsh-api-gateway": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-remote-access": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-app-boot": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-loader": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-registry": "0.4.0-rc.2",
     "@eslint/js": "^10.0.1",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.2.0",
@@ -104,6 +104,6 @@
     "tsdown": "^0.22.14",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   }
 }

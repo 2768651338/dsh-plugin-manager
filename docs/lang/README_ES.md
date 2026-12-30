@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — Adaptado a **DSH 0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`; Cordis 4.3.0, `@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0, React 19). El cliente ahora resuelve el namespace remoto con la clave de dos puntos de Cordis 0.4 (`remote:<namespace>` / `remote:dshPluginManager`); la entrada de ajustes sigue siendo `settings.section`. Validado en una UI web real y aislada de DSH 0.4.0-rc.2 en Edge/Windows: 248 plugins / 221 activados cargan, los cambios de actividad y notas se escriben y recargan en caliente; las 11 suites pasan. La app de escritorio empaquetada no se probó en esta versión.
+>
 > **2026-12-14 · v0.11.0** — Adaptado a **DSH 0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`; Cordis 4.2.0, `@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0, React 19). Sin cambios de comportamiento: el codec de doble forma y la entrada `settings.section` se mantienen; la puerta de compatibilidad solo acepta hosts dentro del nuevo rango, y la v0.10.0 sigue siendo la última versión para DSH 0.2.3-alpha.4. Validado en una UI web real y aislada de DSH 0.3.0-rc.1 en Edge/Windows: 234 plugins / 204 activados cargan, las escrituras de activación se aplican y api-limit hace 204→203→204; las 11 suites pasan. La app de escritorio empaquetada no se probó en esta versión.
 >
 > **2026-10-20 · v0.9.0** — Compatible con **DSH 0.2.1-rc.2**: las dependencias del cliente usan nombres de paquete. La fila `dsh-plugin-manager` y el espacio remoto `dshPluginManager` conservan el gestor oficial. Reinicia DSH y pulsa Ctrl+F5 tras actualizar.
@@ -45,8 +47,8 @@
 
 | Elemento | Valor |
 |----------|-------|
-| Versión de DSH | **0.3.0-rc.1** (`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`); 0.2.x no es compatible — quédate en la v0.10.0 para DSH 0.2.3-alpha.4 y anteriores |
-| Verificación | **2026-12-14**, Windows / Node 24: typecheck + build contra el SDK 0.3.0-rc.1; 11 suites pasan de forma independiente (Host RPC, ciclo de vida, gateway, vistas, edición, navegador, integración, filas de parche, claims e2e, catálogo). UI web real aislada en 0.3.0-rc.1: 234 plugins (204 activados) cargan, 14 interfaces devuelven 200, api-limit desactivar→203→activar→204, las escrituras de activación se aplican. La app de escritorio empaquetada no se probó. |
+| Versión de DSH | **0.4.0-rc.2** (`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`); 0.3.x no es compatible — quédate en la v0.11.0 para DSH 0.3.0-rc.1 |
+| Verificación | **2026-12-30**, Windows / Node 24: typecheck + build contra el SDK 0.4.0-rc.2; 11 suites pasan de forma independiente (Host RPC, ciclo de vida, gateway, vistas, edición, navegador, integración, filas de parche, claims e2e, catálogo). UI web real aislada en 0.4.0-rc.2: 248 plugins (221 activados) cargan, `/api/dshPluginManager/list` devuelve 200, api-limit desactivar→220→activar→221 con recarga en caliente, edición/restauración de notas escribe catalog.json, consola limpia. La app de escritorio empaquetada no se probó. |
 | Mecanismo de instalación | `dsh plugin --profile web add` (parche de bundle + doble fila) |
 
 ## Por qué existe
@@ -62,7 +64,7 @@
 
 ```bash
 # Opción 1: instalar desde npm (versión actual)
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # Opción 2: instalar desde GitHub (mismo mecanismo de bundle que dsh-navbar)
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main

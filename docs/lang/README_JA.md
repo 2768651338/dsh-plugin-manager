@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-4C9AFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![version](https://img.shields.io/badge/version-v0.11.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
+[![version](https://img.shields.io/badge/version-v0.12.0-success.svg)](https://github.com/2768651338/dsh-plugin-manager/releases)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev)
 
@@ -27,6 +27,8 @@
 
 ---
 
+> **2026-12-30 · v0.12.0** — **DSH 0.4.0-rc.2** に対応（`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`。Cordis 4.3.0、`@deepseek-ai/cordis-plugin-loader` / `include` / `group` 1.3.0、React 19）。クライアントの Remote 名前空間解決を Cordis 0.4 のコロン区切りキー `remote:<namespace>`（`remote:dshPluginManager`）に移行し、設定入口は `settings.section` のままです。Windows Edge の隔離した実 DSH 0.4.0-rc.2 Web UI で検証：248 プラグイン / 221 有効が読み込まれ、有効化とメモの書き込みが反映・ホットリロードされ、11 スイートすべて通過。パッケージ版デスクトップアプリは本リリースでは未検証です。
+>
 > **2026-12-14 · v0.11.0** — **DSH 0.3.0-rc.1** に対応（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`。Cordis 4.2.0、`@deepseek-ai/dsh-loader` / `include` / `group` 1.2.0、React 19）。動作変更なし：デュアルフォーム codec と `settings.section` の入口をそのまま維持し、互換ゲートは新しい範囲のホストだけを受け入れます。v0.10.0 は DSH 0.2.3-alpha.4 の最後のリリースです。Windows Edge の隔離した実 DSH 0.3.0-rc.1 Web UI で検証：234 プラグイン / 204 有効が読み込まれ、有効化の書き込みが反映、api-limit が 204→203→204 を往復、11 スイートすべて通過。パッケージ版デスクトップアプリは本リリースでは未検証です。
 >
 > **2026-10-20 · v0.9.0** — **DSH 0.2.1-rc.2** に対応。クライアント依存をパッケージ名で宣言し、独立した行 `dsh-plugin-manager` と Remote 名前空間 `dshPluginManager` で公式マネージャーを維持します。更新後は DSH を再起動して Ctrl+F5 を押してください。
@@ -45,8 +47,8 @@
 
 | 項目 | 値 |
 |------|-----|
-| DSH バージョン | **0.3.0-rc.1**（`engines.dsh` = `>=0.3.0-rc.1 <0.4.0-0`）。0.2.x は非対応 — DSH 0.2.3-alpha.4 以前は v0.10.0 のままにしてください |
-| 検証 | **2026-12-14**、Windows / Node 24：0.3.0-rc.1 SDK で typecheck + ビルド。11 スイートが独立して通過（Host RPC、ライフサイクル、ゲートウェイ、ビュー、編集、ブラウザ、統合、パッチ行、claims e2e、カタログ）。隔離した実 Web UI（0.3.0-rc.1）：234 プラグイン（204 有効）が読み込まれ、14 インターフェースが 200、api-limit 無効→203→有効→204、有効化の書き込みが反映。パッケージ版デスクトップアプリは未検証。 |
+| DSH バージョン | **0.4.0-rc.2**（`engines.dsh` = `>=0.4.0-rc.2 <0.5.0-0`）。0.3.x は非対応 — DSH 0.3.0-rc.1 は v0.11.0 のままにしてください |
+| 検証 | **2026-12-30**、Windows / Node 24：0.4.0-rc.2 SDK で typecheck + ビルド。11 スイートが独立して通過（Host RPC、ライフサイクル、ゲートウェイ、ビュー、編集、ブラウザ、統合、パッチ行、claims e2e、カタログ）。隔離した実 Web UI（0.4.0-rc.2）：248 プラグイン（221 有効）が読み込まれ、`/api/dshPluginManager/list` が 200、api-limit 無効→220→有効→221 とホットリロード、メモの編集・復元が catalog.json に反映、コンソールはクリーン。パッケージ版デスクトップアプリは未検証。 |
 | インストール機構 | `dsh plugin --profile web add`（bundle パッチ + 二重行） |
 
 ## なぜ存在するのか
@@ -62,7 +64,7 @@
 
 ```bash
 # 方法 1: npm からインストール（現行バージョン）
-dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.11.0
+dsh plugin --profile web add @txc2768651338/dsh-plugin-manager@0.12.0
 
 # 方法 2: GitHub からインストール（dsh-navbar と同じ bundle 機構）
 dsh plugin --profile web add github:2768651338/dsh-plugin-manager#main
@@ -143,7 +145,7 @@ node tests/host-gateway.e2e.mjs   # ホストゲートウェイのエンドツ�
 node tests/claims.e2e.mjs         # 通常 node と tsx ソース起動でのエンドポイント主張
 ```
 
-> テストが起動対象とする DSH ホストパッケージ（dsh-app-boot、dsh-typert-\*、dsh-api-gateway など）は devDependencies で DSH `0.3.0-rc.1` 版に固定され、エントリパスはすべて `import.meta.resolve` で解決されます。ビルド・テスト・型チェックにローカルの DSH インストールは不要です。CI は凍結ロックファイル（0.3.0-rc.1 に解決）を使い、Node 22/24 で lint、typecheck、ビルド、テストを実行します。`engines.dsh` がまだ宣言している各バージョンは、隔離コピーで `node scripts/use-dsh-version.mjs <version>` を実行してから `pnpm install --no-frozen-lockfile`、`pnpm build`、`pnpm test` で個別に回帰確認します。
+> テストが起動対象とする DSH ホストパッケージ（dsh-app-boot、dsh-typert-\*、dsh-api-gateway など）は devDependencies で DSH `0.4.0-rc.2` 版に固定され、エントリパスはすべて `import.meta.resolve` で解決されます。ビルド・テスト・型チェックにローカルの DSH インストールは不要です。CI は凍結ロックファイル（0.4.0-rc.2 に解決）を使い、Node 22/24 で lint、typecheck、ビルド、テストを実行します。`engines.dsh` がまだ宣言している各バージョンは、隔離コピーで `node scripts/use-dsh-version.mjs <version>` を実行してから `pnpm install --no-frozen-lockfile`、`pnpm build`、`pnpm test` で個別に回帰確認します。
 
 ## 注意事項
 
